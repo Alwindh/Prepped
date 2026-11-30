@@ -31,6 +31,17 @@ local BLESSINGS = API.SpellFamily("Blessings", {
 }, { class = "PALADIN", aura = true })
 local RIGHTEOUS_FURY = API.SpellFamily("Righteous Fury", { 25780 }, { class = "PALADIN", aura = true })
 local DIVINE_INTERVENTION = API.SpellFamily("Divine Intervention", { 19752 }, { class = "PALADIN" })
+-- No reminder uses Seals: they're listed so /prepped debug shows whether
+-- Forever hides them in combat (an in-combat Seal reminder needs them visible).
+API.SpellFamily("Seals", {
+    20154, 21084, -- Seal of Righteousness
+    20375,        -- Seal of Command
+    21082,        -- Seal of the Crusader
+    20164,        -- Seal of Justice
+    20165,        -- Seal of Light
+    20166,        -- Seal of Wisdom
+    20421, 20423, -- Seal of Fury (new in Forever)
+}, { class = "PALADIN", aura = true })
 
 local IsPaladinAura = API.Matcher(AURAS)
 local IsBlessing = API.Matcher(BLESSINGS)

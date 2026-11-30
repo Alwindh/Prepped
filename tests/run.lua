@@ -767,7 +767,8 @@ do
     pcall(env.SlashCmdList.PREPPED, "debug")
     local out = table.concat(env.__printed, "\n")
     Check("debug: buff visibility per family", out:find("Blessings in combat: always visible", 1, true) ~= nil
-        and out:find("Auras in combat: hidden in combat", 1, true) ~= nil, out)
+        and out:find("Auras in combat: hidden in combat", 1, true) ~= nil
+        and out:find("Seals in combat: hidden in combat", 1, true) ~= nil, out)
     Check("debug: buffs on you", DebugValue(env, "Buffs on you") == "none", DebugValue(env, "Buffs on you"))
     -- every spell ID Prepped lists exists in the (Forever) spell data
     Check("debug: no unknown spell IDs", DebugValue(env, "Unknown spell IDs") == "none", DebugValue(env, "Unknown spell IDs"))
