@@ -761,6 +761,20 @@ do
     Check("debug: no Lua errors", #env.__errors == 0, table.concat(env.__errors, " || "))
 end
 
+for _, case in ipairs({
+    { "not learned", { spells = { 20154 } } },
+    { "no", { unusableSpells = { [20271] = true } } },
+    { "no (not enough mana)", { unusableSpells = { [20271] = "mana" } } },
+    { "hidden", { secretUsable = true } },
+}) do
+    local S = { class = "PALADIN", spells = { 20154, 20271 }, time = NOW }
+    for k, v in pairs(case[2]) do S[k] = v end
+    local env = Mock.BuildEnv(S)
+    LoadAddon(env)
+    pcall(env.SlashCmdList.PREPPED, "debug")
+    Check("debug: Judgement usable: " .. case[1], DebugValue(env, "Judgement usable") == case[1], DebugValue(env, "Judgement usable"))
+end
+
 do
     local env = Mock.BuildEnv({ class = "PALADIN", spells = { 20154, 20271, 465, 19740 }, time = NOW, neverSecret = { [19740] = true } })
     LoadAddon(env)
@@ -770,6 +784,7 @@ do
         and out:find("Auras in combat: hidden in combat", 1, true) ~= nil
         and out:find("Seals in combat: hidden in combat", 1, true) ~= nil, out)
     Check("debug: buffs on you", DebugValue(env, "Buffs on you") == "none", DebugValue(env, "Buffs on you"))
+    Check("debug: Judgement usable", DebugValue(env, "Judgement usable") == "yes", DebugValue(env, "Judgement usable"))
     -- every spell ID Prepped lists exists in the (Forever) spell data
     Check("debug: no unknown spell IDs", DebugValue(env, "Unknown spell IDs") == "none", DebugValue(env, "Unknown spell IDs"))
 end

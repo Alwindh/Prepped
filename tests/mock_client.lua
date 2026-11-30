@@ -719,7 +719,9 @@ function Mock.BuildEnv(S)
         -- isUsable, insufficientPower. Needs the spell's reagent unless a perk removes it.
         IsSpellUsable = function(id)
             env.__usableChecks = env.__usableChecks + 1
+            if S.secretUsable then return Secret(), Secret() end
             if not known[id] or S.dead then return false, false end
+            if S.unusableSpells and S.unusableSpells[id] then return false, S.unusableSpells[id] == "mana" end
             if ONLY_WHILE_DEAD[id] then return false, false end
             local need = REAGENTS[id]
             if not need then return true, false end

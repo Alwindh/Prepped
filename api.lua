@@ -1139,6 +1139,18 @@ local function IsSpellUsable(spellID)
     return usable == true
 end
 
+-- For /prepped debug: whether the client says a spell can be cast right now.
+function API.DescribeSpellUsable(spellID)
+    local fn = (C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell
+    if not fn then return "unknown" end
+    local ok, usable, noMana = pcall(fn, spellID)
+    if not ok then return "unknown" end
+    if IsSecret(usable) then return "hidden" end
+    if usable then return "yes" end
+    if IsSecret(noMana) then return "no (reason hidden)" end
+    return noMana and "no (not enough mana)" or "no"
+end
+
 -- Whether the reagent itemID is still needed for the learned spellIDs that use it.
 -- Not needed when:
 --   * soldByVendors and a Legacy perk such as Reagent Economy removes vendor reagents, or

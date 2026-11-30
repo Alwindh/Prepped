@@ -92,6 +92,10 @@ function Prepped:PrintDebugReport()
 
     if classToken == "ROGUE" then
         DebugLine("Poisons skill rank: %d, Poisons spell known: %s", API.GetSkillRank(40), tostring(C_SpellBook.IsSpellKnown(2842)))
+    elseif classToken == "PALADIN" then
+        -- Judgement needs an active Seal: if this still reads in combat, it can
+        -- stand in for the Seal buff, which Forever hides in combat.
+        DebugLine("Judgement usable: %s", API.KnowsSpell(20271) and API.DescribeSpellUsable(20271) or "not learned")
     elseif classToken == "DRUID" then
         DebugLine("Shapeshift form ID: %s", tostring(GetShapeshiftFormID()))
     elseif classToken == "HUNTER" or classToken == "WARLOCK" then
