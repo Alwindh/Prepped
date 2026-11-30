@@ -348,4 +348,17 @@ ns.AddTranslations("deDE", {
     ["Reminds you to create a Soulstone when you are out of combat, not resting, have a Soul Shard and aren't soulstoned yourself."] = "Erinnert dich daran, einen Seelenstein herzustellen, wenn du nicht kämpfst, dich nicht ausruhst, einen Seelensplitter hast und nicht selbst einen Seelenstein auf dir hast.",
     ["Low Soul Shards"] = "Wenig Seelensplitter",
     ["Out of combat and not resting, warns when you have fewer Soul Shards than this, so you remember to use Drain Soul."] = "Warnt außerhalb des Kampfes und unterwegs, wenn du weniger Seelensplitter hast, damit du an Seelendieb denkst.",
+    -- Paladin Seal warning
+    ["Seal Warning in Combat"] = "Siegel-Warnung im Kampf",
+    ["In combat, shows a bar while you have no Seal up. Move it with /prepped move; /prepped sealtest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange kein Siegel aktiv ist. Mit /prepped move verschieben; /prepped sealtest zeigt ihn 20 Sekunden lang.",
+    ["Missing Seal"] = "Siegel fehlt",
+    ["Seal running out"] = "Siegel läuft aus",
+    ["Seal warning (only in combat)"] = "Siegel-Warnung (nur im Kampf)",
+    ["Drag to move it."] = "Ziehen, um ihn zu verschieben.",
+    ["Arrow keys move it by 1 pixel, with Shift by 10."] = "Pfeiltasten verschieben ihn um 1 Pixel, mit Umschalt um 10.",
+    ["Seal warning shown for 20 seconds: \"Missing Seal\" without a Seal, \"Seal running out\" in its last seconds."] = "Siegel-Warnung für 20 Sekunden sichtbar: „Siegel fehlt“ ohne Siegel, „Siegel läuft aus“ in seinen letzten Sekunden.",
+    ["The Seal warning couldn't be set up; please report the output of /prepped debug."] = "Die Siegel-Warnung konnte nicht eingerichtet werden; bitte melde die Ausgabe von /prepped debug.",
+    ["The Seal warning is off, or you don't know a Seal yet."] = "Die Siegel-Warnung ist aus, oder du kennst noch kein Siegel.",
+    ["This client can't draw buffs for add-ons, so there's no Seal warning."] = "Dieser Client kann keine Buffs für Add-ons zeichnen, daher gibt es keine Siegel-Warnung.",
+    ["show the Seal warning for 20 seconds"] = "die Siegel-Warnung 20 Sekunden lang zeigen",
 })

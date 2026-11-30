@@ -841,6 +841,104 @@ do
 end
 
 ------------------------------------------------------------------------
+-- Paladin Seal warning: drawn by the game (Blizzard_AuraContainer) in combat
+------------------------------------------------------------------------
+local function SealParts(env)
+    local missing, low
+    for _, record in ipairs(env.__auraContainers) do
+        if record.groups.PreppedSealMissing then missing = record end
+        if record.slots.PreppedSealLow then low = record end
+    end
+    return missing, low
+end
+
+local function Threshold(record)
+    local options = record.slots.PreppedSealLow.button.__durationOptions
+    local breakpoints = options and options.textFormatter and options.textFormatter.breakpoints
+    return breakpoints and breakpoints[2].threshold
+end
+
+do
+    local S = { class = "PALADIN", spells = { 20154 }, time = NOW, auraContainers = true }
+    local env = Mock.BuildEnv(S)
+    LoadAddon(env)
+    local P, root = env.Prepped, nil
+    P:CheckReminders()
+    local missing, low = SealParts(env)
+    root = env.PreppedSealWarning
+    Check("seal warning: built for a paladin with a Seal", missing ~= nil and low ~= nil and root ~= nil)
+    if missing and low and root then
+        local group = missing.groups.PreppedSealMissing
+        Check("seal warning: missing part watches your Seals", group.filter == "HELPFUL" and missing.unit == "player"
+            and group.options.candidateFilters.includeSpellIDs[20154] == true and group.options.candidateFilters.includeSpellIDs[20375] == true
+            and group.options.maxFrameCount == 1)
+        Check("seal warning: missing group is one bar wide (+1 px)", group.options.layout.elementWidth == 401, group.options.layout.elementWidth)
+        Check("seal warning: running-out gate at the default 5 s", Threshold(low) == 5, Threshold(low))
+        Check("seal warning: hidden out of combat", root:GetAlpha() == 0, root:GetAlpha())
+
+        S.inCombat = true
+        env.__fire("PLAYER_REGEN_DISABLED")
+        Check("seal warning: shown in combat", root:GetAlpha() == 1, root:GetAlpha())
+        S.inCombat = false
+        env.__fire("PLAYER_REGEN_ENABLED")
+        env.__tick(1)
+        Check("seal warning: hidden again after combat", root:GetAlpha() == 0, root:GetAlpha())
+
+        P:SetRuleThreshold("paladin_seal_combat", 3)
+        P:CheckReminders()
+        Check("seal warning: threshold follows the setting", Threshold(low) == 3, Threshold(low))
+        P:SetLowEnabled("paladin_seal_combat", false)
+        P:CheckReminders()
+        Check("seal warning: running-out part off", low.enabled.PreppedSealLow == false)
+        P:SetLowEnabled("paladin_seal_combat", true)
+
+        env.__ns.Display:SetUnlocked(true)
+        Check("seal warning: shown and movable in /prepped move", root:GetAlpha() == 1 and env.__ns.SealWarning.state.mover:IsShown())
+        env.__ns.Display:SetUnlocked(false)
+        Check("seal warning: locked again", root:GetAlpha() == 0 and not env.__ns.SealWarning.state.mover:IsShown())
+
+        pcall(env.SlashCmdList.PREPPED, "sealtest")
+        Check("seal warning: /prepped sealtest shows it", root:GetAlpha() == 1, LastPrinted(env))
+        env.__tick(21)
+        Check("seal warning: test ends", root:GetAlpha() == 0, root:GetAlpha())
+
+        P:SetRuleEnabled("paladin_seal_combat", false)
+        S.inCombat = true
+        env.__fire("PLAYER_REGEN_DISABLED")
+        Check("seal warning: turned off = never shown", root:GetAlpha() == 0, root:GetAlpha())
+        S.inCombat = false
+        env.__fire("PLAYER_REGEN_ENABLED")
+
+        pcall(env.SlashCmdList.PREPPED, "debug")
+        Check("seal warning: in /prepped debug", (DebugValue(env, "Seal warning") or ""):find("^built") ~= nil, DebugValue(env, "Seal warning"))
+    end
+    Check("seal warning: no Lua errors", #env.__errors == 0, table.concat(env.__errors, " || "))
+    Check("seal warning: no blocked actions", #env.__blocked == 0, table.concat(env.__blocked, ", "))
+end
+
+for _, case in ipairs({
+    { "not for other classes", { class = "MAGE", spells = { 1459 }, auraContainers = true } },
+    { "not before you know a Seal", { class = "PALADIN", spells = { 465 }, auraContainers = true } },
+    { "not built in combat", { class = "PALADIN", spells = { 20154 }, auraContainers = true, inCombat = true, aurasSecret = true } },
+    { "not without Blizzard_AuraContainer", { class = "PALADIN", spells = { 20154 } } },
+}) do
+    local S = case[2]
+    S.time = NOW
+    local env = Mock.BuildEnv(S)
+    LoadAddon(env)
+    env.Prepped:CheckReminders()
+    Check("seal warning: " .. case[1], env.PreppedSealWarning == nil and #env.__errors == 0, table.concat(env.__errors, " || "))
+end
+
+do
+    local S2 = { class = "PALADIN", spells = { 465 }, time = NOW }
+    local env2 = Mock.BuildEnv(S2)
+    LoadAddon(env2)
+    pcall(env2.SlashCmdList.PREPPED, "sealtest")
+    Check("seal warning: sealtest without a Seal says why", LastPrinted(env2):find("don't know a Seal", 1, true) ~= nil, LastPrinted(env2))
+end
+
+------------------------------------------------------------------------
 -- Options (Options > AddOns > Prepped)
 ------------------------------------------------------------------------
 do

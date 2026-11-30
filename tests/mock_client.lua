@@ -28,6 +28,7 @@
 --   ammoCount, rangedCount, rangedDurability, headDurability
 --   durability               { [inventorySlot] = { current, max } }
 --   aurasSecret              buff data hidden (combat): aura scans error, like on Forever
+--   auraContainers           the client has Blizzard_AuraContainer (game-drawn buffs, see env.__auraContainers)
 --   secretBuffs, neverSecret { [spellID] = true }: individually hidden / never-hidden buffs
 --   reagentEconomy           the Legacy perk is learned (vendor reagents aren't needed)
 --   reagentFreeSpells        { [spellID] = true }: castable without its reagent (a perk Prepped doesn't know)
@@ -250,7 +251,7 @@ function Mock.BuildEnv(S)
     local Methods = {}
     local NOOP = function() end
     local NOOP_METHODS = {}
-    for m in ([[SetColorTexture SetTextColor SetJustifyH SetJustifyV SetWordWrap SetVertexColor SetAlpha SetScale
+    for m in ([[SetColorTexture SetTextColor SetJustifyH SetJustifyV SetWordWrap SetVertexColor SetScale SetClipsChildren
         UnregisterEvent UnregisterAllEvents HookScript SetFontObject SetTexCoord SetParent]]):gmatch("%S+") do NOOP_METHODS[m] = true end
     local function NewObject(kind, name, parent, template)
         local obj = { __kind = kind, __name = name, __parent = parent, __shown = true, __scripts = {}, __events = {},
@@ -270,6 +271,9 @@ function Mock.BuildEnv(S)
     Mock.NewObject = NewObject
     function Methods:Show() self.__shown = true; local s = rawget(self, "__scripts").OnShow; if s then s(self) end end
     function Methods:Hide() self.__shown = false end
+    function Methods:SetShown(shown) if shown then self:Show() else self:Hide() end end
+    function Methods:SetAlpha(alpha) self.__alpha = alpha end
+    function Methods:GetAlpha() return self.__alpha or 1 end
     function Methods:IsShown() return self.__shown end
     function Methods:IsVisible() return self.__shown and (self.__parent == nil or self.__parent == env.UIParent or self.__parent:IsVisible()) end
     function Methods:GetName() return self.__name end
@@ -831,6 +835,45 @@ function Mock.BuildEnv(S)
         local action = S.pet and S.petActions and S.petActions[index]
         if not action then return nil end
         return SpellName(action.spellID), "spellicon:" .. action.spellID, false, false, true, action.autocast == true, action.spellID
+    end
+    -- Blizzard_AuraContainer: records what add-ons hand the game; draws nothing.
+    env.__auraContainers = {}
+    if S.auraContainers then
+        local loaded = false
+        env.C_AddOns.IsAddOnLoaded = function(name) return name == "Blizzard_AuraContainer" and loaded end
+        env.C_AddOns.LoadAddOn = function(name) if name == "Blizzard_AuraContainer" then loaded = true end end
+        env.C_StringUtil = { CreateNumericRuleFormatter = function()
+            local f = {}
+            function f.SetBreakpoints(self, breakpoints) self.breakpoints = breakpoints end
+            return f
+        end }
+        local plainCreate = env.CreateFrame
+        env.CreateFrame = function(kind, name, parent, template)
+            local frame = plainCreate(kind, name, parent, template)
+            if kind ~= "AuraContainer" then return frame end
+            local record = { frame = frame, groups = {}, slots = {}, enabled = {} }
+            env.__auraContainers[#env.__auraContainers + 1] = record
+            local function NewButton()
+                local button = plainCreate("Button", nil, frame)
+                button.SetIcon = function(_, texture) button.__icon = texture end
+                button.SetDurationText = function(_, text, options) button.__durationText, button.__durationOptions = text, options end
+                return button
+            end
+            frame.AddAuraGroup = function(_, key, filter, options)
+                record.groups[key] = { filter = filter, options = options }
+                options.initializeFrame(NewButton())
+            end
+            frame.AddAuraSlot = function(_, key, filter, options)
+                local button = NewButton()
+                record.slots[key] = { filter = filter, options = options, button = button }
+                options.initializeFrame(button)
+                return button
+            end
+            frame.SetUnit = function(_, unit) record.unit = unit end
+            frame.SetAuraSlotEnabled = function(_, key, enabled) record.enabled[key] = enabled end
+            frame.SetAuraGroupLayout = function(_, key, layout) record.groups[key].options.layout = layout end
+            return frame
+        end
     end
     return env
 end

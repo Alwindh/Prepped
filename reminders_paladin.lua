@@ -1,7 +1,8 @@
 -- reminders_paladin.lua
 -- Paladin reminders: Aura, Blessing, Righteous Fury (on when tanking, off when
 -- not) and Symbols.
--- (Forever hides buffs from add-ons in combat, so there is no in-combat Seal reminder.)
+-- (Forever hides buffs from add-ons in combat: the Seal warning is drawn by the
+-- game instead, see seal_warning.lua.)
 
 local _, ns = ...
 local API, L, Action = ns.API, ns.L, ns.Action
@@ -31,17 +32,6 @@ local BLESSINGS = API.SpellFamily("Blessings", {
 }, { class = "PALADIN", aura = true })
 local RIGHTEOUS_FURY = API.SpellFamily("Righteous Fury", { 25780 }, { class = "PALADIN", aura = true })
 local DIVINE_INTERVENTION = API.SpellFamily("Divine Intervention", { 19752 }, { class = "PALADIN" })
--- No reminder uses Seals: they're listed so /prepped debug shows whether
--- Forever hides them in combat (an in-combat Seal reminder needs them visible).
-API.SpellFamily("Seals", {
-    20154, 21084, -- Seal of Righteousness
-    20375,        -- Seal of Command
-    21082,        -- Seal of the Crusader
-    20164,        -- Seal of Justice
-    20165,        -- Seal of Light
-    20166,        -- Seal of Wisdom
-    20421, 20423, -- Seal of Fury (new in Forever)
-}, { class = "PALADIN", aura = true })
 
 local IsPaladinAura = API.Matcher(AURAS)
 local IsBlessing = API.Matcher(BLESSINGS)
@@ -122,6 +112,12 @@ Prepped:RegisterModule({
                 return format(L["Turn off %s (not tanking)"], name), nil, API.GetSpellIcon(spellID)
             end,
             action = function() return Action.CancelAura((RighteousFuryName())) end,
+        },
+        {
+            -- No check: drawn by the game in combat (seal_warning.lua)
+            id = "paladin_seal_combat", label = L["Seal Warning in Combat"], hasLowWarningToggle = true,
+            defaultThreshold = 5, range = { 1, 10, 1 },
+            description = L["In combat, shows a bar while you have no Seal up. Move it with /prepped move; /prepped sealtest shows it for 20 seconds."],
         },
         {
             id = "paladin_kings", label = L["Low Symbol of Kings"], defaultThreshold = 50, unit = "count", range = { 0, 200, 10 },
