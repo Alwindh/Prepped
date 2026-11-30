@@ -51,6 +51,9 @@ ns.AddTranslations("esES", {
     ["Poison"] = "El veneno",
     ["Weapon imbue"] = "La imbuición de arma",
     ["Weapon stone"] = "La piedra de arma",
+    ["Weapon enchant"] = "La piedra o el aceite",
+    ["Apply %s to your weapon"] = "Aplicar %s a tu arma",
+    ["Apply %s to your weapons"] = "Aplicar %s a tus armas",
     ["ammo"] = "munición",
     ["water"] = "agua",
     ["food"] = "comida",
@@ -150,6 +153,7 @@ ns.AddTranslations("esES", {
     -- Options: pages and controls
     ["General"] = "General",
     ["Supplies"] = "Suministros",
+    ["Weapon Enchants"] = "Piedras y aceites para armas",
     ["Groups and Vendors"] = "Grupos y vendedores",
     ["Leveling"] = "Subida de nivel",
     ["Appearance"] = "Apariencia",
@@ -236,6 +240,10 @@ ns.AddTranslations("esES", {
     ["The Repair Reminder also shows when a single item is below this durability, even if your gear as a whole is fine."] = "El recordatorio de reparación también aparece cuando una sola pieza está por debajo de esta durabilidad, aunque el equipo en conjunto esté bien.",
     ["Low Bag Space"] = "Poco espacio en las bolsas",
     ["While resting, warns when you have fewer free bag slots than this, so you can sell or bank before heading out. Quivers, ammo pouches, soul bags and the reagent bag don't count."] = "En ciudades y posadas, avisa cuando tienes menos huecos libres que esto, para vender o guardar en el banco antes de salir. Las aljabas, bolsas de munición, bolsas de almas y la bolsa de componentes no cuentan.",
+    ["Missing Weapon Enchant"] = "Falta piedra o aceite",
+    ["When you're not resting or mounted, reminds you to keep a sharpening stone, weightstone or weapon oil on your weapons (both when dual wielding), if you carry one that fits them. Stones count for classes that fight in melee, oils for mana users; poisons and imbues don't count. Clicking it applies one from your bags: the one you used last, if you still have it."] = "Cuando no estás descansando ni montado, te recuerda llevar una piedra de afilar, una piedra de peso o un aceite en tus armas (en ambas si llevas dos), si llevas uno que les sirva. Las piedras cuentan para las clases que luchan cuerpo a cuerpo, los aceites para quienes usan maná; los venenos y las imbuiciones no cuentan. Un clic aplica uno de tus bolsas: el último que usaste, si aún lo tienes.",
+    ["Low on Weapon Enchants"] = "Pocas piedras y aceites",
+    ["While resting, warns when you have fewer than this of the sharpening stone, weightstone or weapon oil you use. Only when you carry one that fits your weapons."] = "En ciudades y posadas, avisa cuando te quedan menos que esto de la piedra de afilar, piedra de peso o aceite que usas. Solo si llevas uno que sirva para tus armas.",
 
     -- Options: Druid
     ["Missing Mark of the Wild"] = "Falta Marca de lo Salvaje",

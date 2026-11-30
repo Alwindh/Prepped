@@ -51,6 +51,9 @@ ns.AddTranslations("frFR", {
     ["Poison"] = "Le poison",
     ["Weapon imbue"] = "L'enchantement d'arme",
     ["Weapon stone"] = "La pierre d'arme",
+    ["Weapon enchant"] = "La pierre ou l'huile",
+    ["Apply %s to your weapon"] = "Appliquer %s sur votre arme",
+    ["Apply %s to your weapons"] = "Appliquer %s sur vos armes",
     ["ammo"] = "munitions",
     ["water"] = "eau",
     ["food"] = "nourriture",
@@ -150,6 +153,7 @@ ns.AddTranslations("frFR", {
     -- Options: pages and controls
     ["General"] = "Général",
     ["Supplies"] = "Provisions",
+    ["Weapon Enchants"] = "Pierres et huiles d'arme",
     ["Groups and Vendors"] = "Groupes et marchands",
     ["Leveling"] = "Progression",
     ["Appearance"] = "Apparence",
@@ -236,6 +240,10 @@ ns.AddTranslations("frFR", {
     ["The Repair Reminder also shows when a single item is below this durability, even if your gear as a whole is fine."] = "Le rappel de réparation s'affiche aussi quand une seule pièce est sous cette durabilité, même si l'ensemble de l'équipement va bien.",
     ["Low Bag Space"] = "Peu de place dans les sacs",
     ["While resting, warns when you have fewer free bag slots than this, so you can sell or bank before heading out. Quivers, ammo pouches, soul bags and the reagent bag don't count."] = "Dans les villes et auberges, alerte quand vous avez moins d'emplacements libres que cela, pour vendre ou déposer avant de partir. Les carquois, gibernes, sacs d'âme et le sac de composants ne comptent pas.",
+    ["Missing Weapon Enchant"] = "Pierre ou huile manquante",
+    ["When you're not resting or mounted, reminds you to keep a sharpening stone, weightstone or weapon oil on your weapons (both when dual wielding), if you carry one that fits them. Stones count for classes that fight in melee, oils for mana users; poisons and imbues don't count. Clicking it applies one from your bags: the one you used last, if you still have it."] = "Quand vous n'êtes ni au repos ni sur une monture, rappelle de garder une pierre à aiguiser, une pierre de lest ou une huile sur vos armes (les deux en ambidextrie), si vous en portez une qui leur convient. Les pierres comptent pour les classes qui combattent au corps à corps, les huiles pour les utilisateurs de mana ; les poisons et enchantements d'arme ne comptent pas. Un clic en applique une de vos sacs : la dernière utilisée, si vous l'avez encore.",
+    ["Low on Weapon Enchants"] = "Peu de pierres et d'huiles",
+    ["While resting, warns when you have fewer than this of the sharpening stone, weightstone or weapon oil you use. Only when you carry one that fits your weapons."] = "Dans les villes et auberges, alerte quand il vous reste moins que cela de la pierre à aiguiser, pierre de lest ou huile que vous utilisez. Seulement si vous en portez une qui convient à vos armes.",
 
     -- Options: Druid
     ["Missing Mark of the Wild"] = "Marque du fauve manquante",

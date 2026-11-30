@@ -515,6 +515,11 @@ function Prepped:RememberSpell(rule, spellId)
     if lastSpell[rule.id] ~= spellId then lastSpell[rule.id] = spellId end
 end
 
+-- The spell remembered for a rule, or nil.
+function Prepped:GetRememberedSpell(ruleId)
+    return CharacterState().lastSpell[ruleId]
+end
+
 local function Contains(list, value)
     for _, entry in ipairs(list) do
         if entry == value then return true end
@@ -549,8 +554,9 @@ function Prepped:ChooseSpell(rule)
     return nil
 end
 
--- UNIT_SPELLCAST_SUCCEEDED: rules with rememberCasts = family remember the
--- spell you cast from it (e.g. which demon you summon).
+-- UNIT_SPELLCAST_SUCCEEDED: rules with rememberCasts = family (any table with
+-- an idSet of spell IDs) remember the spell you cast from it (e.g. which demon
+-- you summon, or the use spell of the weapon oil you applied).
 function Prepped:OnPlayerSpellCast(spellID)
     if type(spellID) ~= "number" or API.IsSecret(spellID) then return false end
     local changed = false

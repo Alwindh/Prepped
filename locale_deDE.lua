@@ -51,6 +51,9 @@ ns.AddTranslations("deDE", {
     ["Poison"] = "Gift",
     ["Weapon imbue"] = "Waffenverzauberung",
     ["Weapon stone"] = "Waffenstein",
+    ["Weapon enchant"] = "Stein oder Öl",
+    ["Apply %s to your weapon"] = "%s auf die Waffe auftragen",
+    ["Apply %s to your weapons"] = "%s auf die Waffen auftragen",
     ["ammo"] = "Munition",
     ["water"] = "Wasser",
     ["food"] = "Essen",
@@ -150,6 +153,7 @@ ns.AddTranslations("deDE", {
     -- Options: pages and controls
     ["General"] = "Allgemein",
     ["Supplies"] = "Vorräte",
+    ["Weapon Enchants"] = "Steine und Öle für Waffen",
     ["Groups and Vendors"] = "Gruppen und Händler",
     ["Leveling"] = "Leveln",
     ["Appearance"] = "Aussehen",
@@ -236,6 +240,10 @@ ns.AddTranslations("deDE", {
     ["The Repair Reminder also shows when a single item is below this durability, even if your gear as a whole is fine."] = "Die Reparatur-Erinnerung erscheint auch, wenn ein einzelnes Teil unter dieser Haltbarkeit liegt, selbst wenn deine Ausrüstung insgesamt gut ist.",
     ["Low Bag Space"] = "Wenig Taschenplatz",
     ["While resting, warns when you have fewer free bag slots than this, so you can sell or bank before heading out. Quivers, ammo pouches, soul bags and the reagent bag don't count."] = "Warnt in Städten und Gasthäusern, wenn du weniger freie Taschenplätze hast, damit du vor dem Losziehen verkaufen oder einlagern kannst. Köcher, Munitionsbeutel, Seelentaschen und die Reagenzientasche zählen nicht.",
+    ["Missing Weapon Enchant"] = "Stein oder Öl fehlt",
+    ["When you're not resting or mounted, reminds you to keep a sharpening stone, weightstone or weapon oil on your weapons (both when dual wielding), if you carry one that fits them. Stones count for classes that fight in melee, oils for mana users; poisons and imbues don't count. Clicking it applies one from your bags: the one you used last, if you still have it."] = "Erinnert dich daran, einen Wetzstein, Gewichtsstein oder ein Waffenöl auf deinen Waffen zu haben (mit zwei Waffen auf beiden), wenn du dich nicht ausruhst oder reitest und etwas Passendes dabeihast. Steine zählen für Klassen, die im Nahkampf kämpfen, Öle für Manabenutzer; Gifte und Waffenverzauberungen zählen nicht. Ein Klick trägt etwas aus deinen Taschen auf: das zuletzt benutzte, wenn du es noch hast.",
+    ["Low on Weapon Enchants"] = "Wenig Steine und Öle",
+    ["While resting, warns when you have fewer than this of the sharpening stone, weightstone or weapon oil you use. Only when you carry one that fits your weapons."] = "Warnt in Städten und Gasthäusern, wenn du von deinem Wetzstein, Gewichtsstein oder Waffenöl weniger hast. Nur wenn du etwas dabeihast, das zu deinen Waffen passt.",
 
     -- Options: Druid
     ["Missing Mark of the Wild"] = "Mal der Wildnis fehlt",

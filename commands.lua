@@ -75,6 +75,11 @@ function Prepped:PrintDebugReport()
         end
         DebugLine("%s enchants: %s", slot[1], ListOrNone(parts))
     end
+    if ns.DescribeWeaponEnchants then
+        local stonesAndOils, lastApplied = ns.DescribeWeaponEnchants()
+        DebugLine("Stones and oils in your bags: %s", ListOrNone(stonesAndOils))
+        DebugLine("Stone or oil applied last: %s", lastApplied)
+    end
 
     local rangedSlot = Prepped.RANGED_SLOT
     local rangedID = GetInventoryItemID("player", rangedSlot)
