@@ -142,7 +142,8 @@ Prepped:RegisterRules("General", {
 --     global = profile,                  -- the account-wide profile
 --     profiles = { ["Name - Realm"] = profile },
 --     appearance = { fontSize, minWidth, fontColor = { r, g, b }, bgColor = { r, g, b, a },
---                    showIcons, growUp, clickable, position = { x, y } },  -- the last four: nil = default
+--                    showIcons, growUp, clickable, position = { x, y },  -- these four: nil = default
+--                    sealPosition = { x, y } },  -- the Paladin Seal warning (seal_warning.lua)
 --     characters = { ["Name - Realm"] = { snoozed = { [ruleId] = until }, lastSpell = { [ruleId] = spellID } } },
 -- }
 -- profile = { enabledRules = {}, enabledLowRules = {}, thresholds = {} } holds only
@@ -196,9 +197,11 @@ local function RepairAppearance(settings)
     for key in pairs(DISPLAY_DEFAULTS) do
         if app[key] ~= nil and type(app[key]) ~= "boolean" then app[key] = nil end
     end
-    local position = app.position
-    if position ~= nil and (type(position) ~= "table" or type(position.x) ~= "number" or type(position.y) ~= "number") then
-        app.position = nil
+    for _, key in ipairs({ "position", "sealPosition" }) do
+        local position = app[key]
+        if position ~= nil and (type(position) ~= "table" or type(position.x) ~= "number" or type(position.y) ~= "number") then
+            app[key] = nil
+        end
     end
 end
 
@@ -785,6 +788,10 @@ function Prepped:CheckReminders()
     self:EvaluateReminders()
     ns.Display:Render(pendingCount, pendingTexts, pendingIds, pendingIcons)
     NoteAppearedReminders(self)
+    if ns.SealWarning then
+        local ok, err = pcall(ns.SealWarning.Update, ns.SealWarning)
+        if not ok then ReportError(err) end
+    end
 
     checkStats.count = checkStats.count + 1
     if started then
@@ -954,6 +961,7 @@ local handlers = {
     PLAYER_REGEN_DISABLED = function()
         API.InvalidateAuras()
         ns.Display:OnCombatStart()
+        if ns.SealWarning then pcall(ns.SealWarning.Update, ns.SealWarning) end
     end,
     PLAYER_REGEN_ENABLED = API.InvalidateAuras,
     ENCOUNTER_START = API.InvalidateAuras,

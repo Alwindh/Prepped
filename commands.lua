@@ -96,6 +96,7 @@ function Prepped:PrintDebugReport()
         -- Judgement needs an active Seal: if this still reads in combat, it can
         -- stand in for the Seal buff, which Forever hides in combat.
         DebugLine("Judgement usable: %s", API.KnowsSpell(20271) and API.DescribeSpellUsable(20271) or "not learned")
+        DebugLine("Seal warning: %s", ns.SealWarning:Describe())
     elseif classToken == "DRUID" then
         DebugLine("Shapeshift form ID: %s", tostring(GetShapeshiftFormID()))
     elseif classToken == "HUNTER" or classToken == "WARLOCK" then
@@ -172,6 +173,9 @@ local function PrintHelp()
     print("  " .. Command("/prepped snooze [minutes]") .. " - "
         .. format(L["hide the reminders on screen for a while (default %d minutes)"], DEFAULT_SNOOZE_MINUTES))
     print("  " .. Command("/prepped unsnooze") .. " - " .. L["bring snoozed reminders back"])
+    if Prepped:GetPlayerClass() == "PALADIN" then
+        print("  " .. Command("/prepped sealtest") .. " - " .. L["show the Seal warning for 20 seconds"])
+    end
     print("  " .. Command("/prepped debug") .. " - " .. L["what Prepped sees, for bug reports"])
 end
 
@@ -198,6 +202,9 @@ SlashCmdList["PREPPED"] = function(msg)
         Prepped:SetMoving(true)
     elseif command == "lock" then
         Prepped:SetMoving(false)
+    elseif command == "sealtest" then
+        local ok, why = ns.SealWarning:Test()
+        Prepped:Print(ok and L["Seal warning shown for 20 seconds: \"Missing Seal\" without a Seal, \"Seal running out\" in its last seconds."] or why)
     elseif command == "help" then
         PrintHelp()
     else
