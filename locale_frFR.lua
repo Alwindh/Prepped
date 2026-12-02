@@ -356,4 +356,17 @@ ns.AddTranslations("frFR", {
     ["Reminds you to create a Soulstone when you are out of combat, not resting, have a Soul Shard and aren't soulstoned yourself."] = "Rappelle de créer une pierre d'âme hors combat, hors repos, quand vous avez un fragment d'âme et n'êtes pas vous-même sous pierre d'âme.",
     ["Low Soul Shards"] = "Peu de fragments d'âme",
     ["Out of combat and not resting, warns when you have fewer Soul Shards than this, so you remember to use Drain Soul."] = "Hors combat et hors repos, alerte quand vous avez moins de fragments d'âme que cela, pour penser à Siphon d'âme.",
+    -- Paladin Seal warning
+    ["Seal Warning in Combat"] = "Alerte de Sceau en combat",
+    ["In combat, shows a bar while you have no Seal up. Move it with /prepped move; /prepped sealtest shows it for 20 seconds."] = "En combat, affiche une barre tant qu'aucun Sceau n'est actif. Déplacez-la avec /prepped move ; /prepped sealtest l'affiche pendant 20 secondes.",
+    ["Missing Seal"] = "Sceau manquant",
+    ["Seal running out"] = "Le Sceau se termine",
+    ["Seal warning (only in combat)"] = "Alerte de Sceau (en combat uniquement)",
+    ["Drag to move it."] = "Faites glisser pour la déplacer.",
+    ["Arrow keys move it by 1 pixel, with Shift by 10."] = "Les flèches la déplacent d'1 pixel, de 10 avec Maj.",
+    ["Seal warning shown for 20 seconds: \"Missing Seal\" without a Seal, \"Seal running out\" in its last seconds."] = "Alerte de Sceau affichée pendant 20 secondes : « Sceau manquant » sans Sceau, « Le Sceau se termine » dans ses dernières secondes.",
+    ["The Seal warning couldn't be set up; please report the output of /prepped debug."] = "L'alerte de Sceau n'a pas pu être mise en place ; merci de signaler le résultat de /prepped debug.",
+    ["The Seal warning is off, or you don't know a Seal yet."] = "L'alerte de Sceau est désactivée, ou vous ne connaissez encore aucun Sceau.",
+    ["This client can't draw buffs for add-ons, so there's no Seal warning."] = "Ce client ne peut pas afficher les améliorations pour les add-ons, il n'y a donc pas d'alerte de Sceau.",
+    ["show the Seal warning for 20 seconds"] = "afficher l'alerte de Sceau pendant 20 secondes",
 })

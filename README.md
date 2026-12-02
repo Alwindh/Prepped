@@ -23,7 +23,7 @@ Reminders stay out of your way: supply reminders show up in cities, inns and at 
 - **Icons**: each reminder shows the spell or item it's about (**Show Icons** in Appearance).
 - **Click to fix** (out of combat): left-click casts or uses what the reminder asks for. Buffs with several choices (Auras, Aspects, Blessings, mage armors, shields, demons) use the one you had up or summoned last; Ice Armor takes over from Frost Armor once you learn it. The tooltip says what a click does before you click. Only a reminder's text and icon catch clicks, so the world behind the rest of the bar stays clickable. **Clickable Reminders** in Appearance turns this off. You can bind a key to the first reminder with a macro: `/click PreppedReminderButton1`.
 - **Right-click menu**: snooze a reminder for 15 minutes, an hour or until your next login, turn it off, or open its settings. Snoozes are kept across `/reload` and logouts.
-- **Move them**: `/prepped move`, **Move Reminders** in Appearance, or Blizzard's Edit Mode. Drag the sample reminders anywhere, nudge them with the arrow keys (Shift: 10 pixels), then right-click or press Escape. **Reset Position** puts them back. **Grow Upwards** stacks new reminders above the first one.
+- **Move them**: `/prepped move`, **Move Reminders** in Appearance, or Blizzard's Edit Mode. Drag the sample reminders anywhere, nudge them with the arrow keys (Shift: 10 pixels), then right-click or press Escape. **Reset Position** puts them back (and the Paladin Seal warning). **Grow Upwards** stacks new reminders above the first one.
 - **Live preview**: changing the font, colors or width shows sample reminders for a few seconds, above the options window.
 - **Combat-safe**: in combat the bars keep updating, but nothing is clickable and nothing moves, so Prepped never gets in the way of Blizzard's combat restrictions.
 
@@ -43,6 +43,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - `/prepped`: options
 - `/prepped move` (or `unlock` / `lock`): move the reminders
 - `/prepped snooze [minutes]`: hide the reminders on screen for a while (default 30 minutes); `/prepped unsnooze` brings them back
+- `/prepped sealtest` (Paladins): show the Seal warning for 20 seconds
 - `/prepped debug`: what Prepped sees, for bug reports
 - `/prepped help`: this list
 
@@ -107,6 +108,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Missing Blessing**: Reminds you to keep a Blessing (Might, Wisdom or Kings, or a Greater Blessing) on yourself while adventuring. Click it to cast the Blessing you had up last on yourself.
 - **Missing Righteous Fury**: Alerts you to activate Righteous Fury if you are in a group, have a shield equipped, and are Protection spec.
 - **Righteous Fury While Not Tanking**: In a dungeon or raid group, warns when Righteous Fury is on while your talents aren't Protection, so you don't take threat from the tank. Click it to turn Righteous Fury off.
+- **Seal Warning in Combat**: In combat, a bar of its own shows **Missing Seal** while you have no Seal up and, optionally, **Seal running out** in its last seconds (adjustable, 1–10 seconds, default 5). Forever doesn't let add-ons read buffs in combat, so the game itself draws this bar from your Seals (Blizzard's aura container, the way ForeverAuras/EverAuras do it); it isn't clickable and makes no sound. Move it with `/prepped move` (it shows with the other reminders); `/prepped sealtest` shows it out of combat for 20 seconds.
 - **Reagent Tracking**: Monitors your stock of **Symbol of Kings** and **Symbol of Divinity** while resting.
 - **"Warn when expiring"**: Optional early warnings for Blessings and Righteous Fury.
 
@@ -168,7 +170,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 
 ## WoW Forever Notes
 
-- **Buffs during combat**: Forever doesn't let add-ons read your buffs during combat, even in open-world fights. Buff reminders therefore work out of combat, and Prepped stays quiet in combat instead of guessing. For in-combat alerts (a Seal, Battle Shout or any other buff that drops mid-fight), add the buff to Blizzard's **Cooldown Manager** and give it an "On Aura Removed" alert.
+- **Buffs during combat**: Forever doesn't let add-ons read your buffs during combat, even in open-world fights. Buff reminders therefore work out of combat, and Prepped stays quiet in combat instead of guessing. The Paladin Seal warning is the exception: the game draws it (see above). For other in-combat alerts (Battle Shout or any other buff that drops mid-fight), add the buff to Blizzard's **Cooldown Manager** and give it an "On Aura Removed" alert.
 - **Clicking**: Forever, like Blizzard's retail client, doesn't let add-ons change clickable buttons during combat. Prepped's click buttons are put away when combat starts and come back afterwards.
 - **Reagent Economy perk**: If you have this Legacy perk, Prepped detects it and hides the reminders for vendor reagents (Arcane Powder, Runes, Ankhs, Symbols, Flash Powder, candles, Rebirth seeds, Wild Berries/Thornroot, …). Soul Shards and Blinding Powder aren't sold by vendors, so those reminders stay.
 - **Other perks and talents**: when you run out of a reagent and the game still lets you cast the spell that uses it, Prepped stops reminding you about that reagent (until your talents or Legacy perks change). This covers perks Prepped doesn't know about yet; `/prepped debug` lists your Legacy perks so they can be added.

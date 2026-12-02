@@ -25,7 +25,7 @@ globals = {
 read_globals = {
     -- API namespaces
     "C_AddOns", "C_ChatInfo", "C_ClassTalents", "C_Container", "C_EventUtils", "C_Item", "C_PetInfo",
-    "C_Secrets", "C_SkillInfo", "C_SpecializationInfo", "C_Spell", "C_SpellBook", "C_TooltipInfo",
+    "C_Secrets", "C_SkillInfo", "C_SpecializationInfo", "C_Spell", "C_SpellBook", "C_StringUtil", "C_TooltipInfo",
     "C_Traits", "C_UnitAuras",
     -- Functions
     "CreateColor", "CreateColorFromHexString", "CreateFrame", "debugprofilestop", "geterrorhandler",
@@ -45,5 +45,5 @@ read_globals = {
     -- Constants and global strings
     "CANCEL", "Constants", "Enum", "INVSLOT_AMMO", "INVSLOT_MAINHAND", "INVSLOT_OFFHAND", "INVSLOT_RANGED",
     "LE_PARTY_CATEGORY_INSTANCE", "LOCALIZED_CLASS_NAMES_MALE", "NO", "NUM_BAG_SLOTS", "NUM_PET_ACTION_SLOTS",
-    "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "RESET", "SOUNDKIT", "UNKNOWNOBJECT", "YES",
+    "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "RESET", "SOUNDKIT", "STANDARD_TEXT_FONT", "UNKNOWNOBJECT", "YES",
 }

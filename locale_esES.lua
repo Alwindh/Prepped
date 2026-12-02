@@ -356,4 +356,17 @@ ns.AddTranslations("esES", {
     ["Reminds you to create a Soulstone when you are out of combat, not resting, have a Soul Shard and aren't soulstoned yourself."] = "Te recuerda crear una piedra de alma cuando estás fuera de combate, no descansas, tienes un fragmento de alma y no tienes tú una piedra de alma puesta.",
     ["Low Soul Shards"] = "Pocos fragmentos de alma",
     ["Out of combat and not resting, warns when you have fewer Soul Shards than this, so you remember to use Drain Soul."] = "Fuera de combate y sin descansar, avisa cuando tienes menos fragmentos de alma que esto, para que te acuerdes de usar Drenar alma.",
+    -- Paladin Seal warning
+    ["Seal Warning in Combat"] = "Aviso de Sello en combate",
+    ["In combat, shows a bar while you have no Seal up. Move it with /prepped move; /prepped sealtest shows it for 20 seconds."] = "En combate, muestra una barra mientras no tengas ningún Sello activo. Muévela con /prepped move; /prepped sealtest la muestra durante 20 segundos.",
+    ["Missing Seal"] = "Falta un Sello",
+    ["Seal running out"] = "El Sello se agota",
+    ["Seal warning (only in combat)"] = "Aviso de Sello (solo en combate)",
+    ["Drag to move it."] = "Arrastra para moverla.",
+    ["Arrow keys move it by 1 pixel, with Shift by 10."] = "Las flechas la mueven 1 píxel, 10 con Mayús.",
+    ["Seal warning shown for 20 seconds: \"Missing Seal\" without a Seal, \"Seal running out\" in its last seconds."] = "Aviso de Sello visible durante 20 segundos: «Falta un Sello» sin Sello, «El Sello se agota» en sus últimos segundos.",
+    ["The Seal warning couldn't be set up; please report the output of /prepped debug."] = "No se pudo preparar el aviso de Sello; informa del resultado de /prepped debug.",
+    ["The Seal warning is off, or you don't know a Seal yet."] = "El aviso de Sello está desactivado o aún no conoces ningún Sello.",
+    ["This client can't draw buffs for add-ons, so there's no Seal warning."] = "Este cliente no puede mostrar beneficios para los add-ons, así que no hay aviso de Sello.",
+    ["show the Seal warning for 20 seconds"] = "mostrar el aviso de Sello durante 20 segundos",
 })

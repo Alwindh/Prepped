@@ -33,6 +33,7 @@ reminders_mage.lua
 reminders_rogue.lua
 reminders_warrior.lua
 reminders_paladin.lua
+seal_warning.lua
 reminders_priest.lua
 reminders_druid.lua
 reminders_warlock.lua
