@@ -25,15 +25,6 @@ local LEGACY_ICON = "Interface\\Icons\\INV_Misc_Book_09"
 function ns.CountWater() return (API.CountBagItemsWhere("water", API.IsDrinkItem)) end
 function ns.CountFood() return (API.CountBagItemsWhere("food", API.IsFoodItem)) end
 
--- Mana users, including druids in a form that uses rage or energy.
-local function UsesMana()
-    local maxMana = UnitPowerMax("player", 0) -- 0 = Mana
-    if maxMana == nil or API.IsSecret(maxMana) then
-        return UnitPowerType("player") == 0
-    end
-    return maxMana > 0
-end
-
 local function BelowSupplyLevel()
     return UnitLevel("player") < Prepped:GetRuleThreshold("general_water_minlevel")
 end
@@ -60,7 +51,7 @@ Prepped:RegisterModule({
             supply = true,
             icon = function() return API.GetItemIcon(WATER_ICON) end,
             check = function(rule)
-                if Prepped:GetPlayerClass() == "MAGE" or not UsesMana() or BelowSupplyLevel() then return nil end
+                if Prepped:GetPlayerClass() == "MAGE" or not API.UsesMana() or BelowSupplyLevel() then return nil end
                 local count = ns.CountWater()
                 if count < Prepped:GetRuleThreshold(rule.id) then
                     return format(L["Buy %s (%d left)"], L["water"], count), count

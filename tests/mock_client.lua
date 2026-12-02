@@ -140,6 +140,9 @@ def("Rebirth", 20484, 20739, 20742, 20747, 20748, 888888) -- 888888: a Rebirth r
 def("Teleport: Moonglade", 18960)
 -- Legacy perks
 def("Reagent Economy", 1262650); def("Some Other Perk", 999999)
+-- What using a stone or oil casts (Prepped learns these IDs from the items)
+def("Sharpen Blade", 2828); def("Sharpen Blade V", 16138); def("Enhance Blunt Weapon V", 16622)
+def("Sharpen Weapon - Critical", 22756); def("Brilliant Wizard Oil", 25122); def("Brilliant Mana Oil", 25123)
 Mock.SPELLS = SPELLS
 
 -- The reagent each spell needs: a spell is usable (C_Spell.IsSpellUsable) only
@@ -197,6 +200,18 @@ local ITEMS = {
     [2892] = { name = "Deadly Poison", classID = 0, subClassID = 8 }, [3775] = { name = "Crippling Poison", classID = 0, subClassID = 8 },
     [5512] = { name = "Minor Healthstone" }, [5232] = { name = "Minor Soulstone" }, [5514] = { name = "Mana Agate" },
     [1254] = { name = "Lesser Firestone" }, [13699] = { name = "Firestone" }, [5522] = { name = "Spellstone" },
+    -- Weapons (class 2) by subclass: 4 one-handed mace, 10 staff, 13 fist weapon, 15 dagger, 20 fishing pole
+    [2028] = { name = "Hammer", classID = 2, subClassID = 4 }, [35] = { name = "Bent Staff", classID = 2, subClassID = 10 },
+    [2092] = { name = "Worn Dagger", classID = 2, subClassID = 15 }, [6256] = { name = "Fishing Pole", classID = 2, subClassID = 20 },
+    [900010] = { name = "Brass Knuckles", classID = 2, subClassID = 13 }, -- made up
+    -- Sharpening stones, weightstones and oils: `spell` is what using one casts,
+    -- minLevel the level it can be used from (C_Item.IsUsableItem)
+    [2862] = { name = "Rough Sharpening Stone", classID = 0, subClassID = 8, spell = 2828 },
+    [12404] = { name = "Dense Sharpening Stone", classID = 0, subClassID = 8, spell = 16138, minLevel = 35 },
+    [12643] = { name = "Dense Weightstone", classID = 0, subClassID = 8, spell = 16622, minLevel = 35 },
+    [18262] = { name = "Elemental Sharpening Stone", classID = 0, subClassID = 8, spell = 22756, minLevel = 50 },
+    [20749] = { name = "Brilliant Wizard Oil", classID = 0, subClassID = 8, spell = 25122, minLevel = 45 },
+    [20748] = { name = "Brilliant Mana Oil", classID = 0, subClassID = 8, spell = 25123, minLevel = 45 },
 }
 Mock.ITEMS = ITEMS
 
@@ -680,6 +695,11 @@ function Mock.BuildEnv(S)
             if it and it.spell then return SpellName(it.spell), it.spell end
         end,
         RequestLoadItemDataByID = function() end,
+        -- usable, noMana: not below the item's level, and only once its data has loaded
+        IsUsableItem = function(id)
+            if not ItemCached(id) then return false, false end
+            return (S.level or 60) >= (ITEMS[id].minLevel or 1), false
+        end,
         GetWeaponEnchantInfo = function(slot)
             local list = {}
             for _, e in ipairs((S.enchants and S.enchants[slot]) or {}) do

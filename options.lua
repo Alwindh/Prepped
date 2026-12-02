@@ -192,6 +192,9 @@ local function BuildGeneralPage(category, layout)
     AddRules(category, layout, { "general_water", "general_food_stock", "general_water_minlevel", "general_bandages",
         "general_repair", "general_repair_item", "general_gear_breaking", "general_bag_space", "general_hearthstone" })
 
+    Header(layout, L["Weapon Enchants"])
+    AddRules(category, layout, { "general_weapon_enchant", "general_weapon_enchant_stock" })
+
     Header(layout, L["Groups and Vendors"])
     AddRules(category, layout, { "general_group_check", "general_ready_check", "general_vendor_check",
         "general_group_announce", "general_group_announce_raids" })

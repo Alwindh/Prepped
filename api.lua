@@ -442,9 +442,11 @@ end
 -- Weapon enchants
 ------------------------------------------------------------------------
 -- In Forever, poisons, shaman imbues and warlock stones are "Imbue" enchants;
--- sharpening stones and oils are "Temporary" enchants and can sit on the same
--- weapon, so only Imbue enchants count as a poison/imbue.
+-- sharpening stones, weightstones and oils are "Temporary" enchants and can sit
+-- on the same weapon, so only Imbue enchants count as a poison/imbue, and only
+-- Temporary ones as a stone or oil.
 local ENCHANT_IMBUE = (Enum.ItemEnchantType and Enum.ItemEnchantType.Imbue) or 3
+local ENCHANT_TEMPORARY = (Enum.ItemEnchantType and Enum.ItemEnchantType.Temporary) or 2
 local ITEM_CLASS_WEAPON = (Enum.ItemClass and Enum.ItemClass.Weapon) or 2
 local MAIN_HAND_SLOT = INVSLOT_MAINHAND or 16
 local OFF_HAND_SLOT = INVSLOT_OFFHAND or 17
@@ -462,9 +464,11 @@ function API.DescribeEnchantType(enchantType)
     return ENCHANT_TYPE_LABELS[enchantType] or tostring(enchantType)
 end
 
-local function FindImbue(slot)
+-- Whether the weapon in a weapon slot has an enchant of this type, and its
+-- milliseconds left (nil when it has no known expiry).
+local function FindEnchant(slot, enchantType)
     for _, enchant in ipairs(API.GetWeaponEnchantList(slot)) do
-        if enchant.hasEnchant and enchant.enchantType == ENCHANT_IMBUE then
+        if enchant.hasEnchant and enchant.enchantType == enchantType then
             local msLeft = enchant.timeLeft
             if msLeft and msLeft <= 0 then msLeft = nil end
             return true, msLeft
@@ -476,21 +480,35 @@ end
 -- Returns hasMainHand, mainHandMsLeft, hasOffHand, offHandMsLeft for
 -- poisons / imbues (msLeft is nil when the enchant has no known expiry).
 function API.GetWeaponImbues()
-    local hasMH, mhMs = FindImbue(Enum.WeaponSlot.MainHand)
-    local hasOH, ohMs = FindImbue(Enum.WeaponSlot.OffHand)
+    local hasMH, mhMs = FindEnchant(Enum.WeaponSlot.MainHand, ENCHANT_IMBUE)
+    local hasOH, ohMs = FindEnchant(Enum.WeaponSlot.OffHand, ENCHANT_IMBUE)
     return hasMH, mhMs, hasOH, ohMs
+end
+
+-- A sharpening stone, weightstone or oil on the weapon in the main or off hand
+-- (inventory slot): whether there is one, and its milliseconds left.
+function API.GetWeaponTempEnchant(inventorySlot)
+    local weaponSlot = inventorySlot == OFF_HAND_SLOT and Enum.WeaponSlot.OffHand or Enum.WeaponSlot.MainHand
+    return FindEnchant(weaponSlot, ENCHANT_TEMPORARY)
 end
 
 function API.HasMainHandWeapon()
     return GetInventoryItemID("player", MAIN_HAND_SLOT) ~= nil
 end
 
+-- The weapon subclass (Enum.ItemWeaponSubclass: swords, maces, ...) of what an
+-- inventory slot holds, or nil when it holds no weapon.
+function API.GetEquippedWeaponSubclass(inventorySlot)
+    local itemID = GetInventoryItemID("player", inventorySlot)
+    if not itemID then return nil end
+    local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
+    if classID ~= ITEM_CLASS_WEAPON then return nil end
+    return subClassID
+end
+
 -- Dual wielding: the off hand holds a weapon (not a shield or off-hand frill).
 function API.IsOffHandWeapon()
-    local itemID = GetInventoryItemID("player", OFF_HAND_SLOT)
-    if not itemID then return false end
-    local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemID)
-    return classID == ITEM_CLASS_WEAPON
+    return API.GetEquippedWeaponSubclass(OFF_HAND_SLOT) ~= nil
 end
 
 -- Imbues on your weapons: whether the main hand and (offHandToo, when it holds
@@ -514,6 +532,15 @@ function API.IsLeveling()
     local playerMax = (GetMaxPlayerLevel and GetMaxPlayerLevel()) or 60
     local xpOff = IsXPUserDisabled and IsXPUserDisabled()
     return UnitLevel("player") < math.min(expansionMax, playerMax) and not xpOff
+end
+
+-- Mana users, including druids in a form that uses rage or energy.
+function API.UsesMana()
+    local maxMana = UnitPowerMax("player", 0) -- 0 = Mana
+    if maxMana == nil or IsSecret(maxMana) then
+        return UnitPowerType("player") == 0
+    end
+    return maxMana > 0
 end
 
 -- On a mount or in a travel shape: druid Travel (3), Aquatic (4) or Flight
@@ -659,11 +686,22 @@ function API.ForEachBagItem(fn)
     end
 end
 
--- Where the first stack of an item is: bag, slot (nil when it isn't in your bags).
+-- Where the first stack of an item is, and how many you carry: bag, slot, count
+-- (nil when it isn't in your bags).
 function API.FindBagItem(itemID)
     local entry = API.GetBagIndex()[itemID]
-    if entry then return entry.bag, entry.slot end
+    if entry then return entry.bag, entry.slot, entry.count end
     return nil
+end
+
+-- Whether you can use an item now (not, for example, below its required level).
+-- Unknown (no API, hidden answer) counts as usable.
+function API.CanUseItem(itemID)
+    local isUsable = C_Item.IsUsableItem
+    if not isUsable then return true end
+    local ok, usable = pcall(isUsable, itemID)
+    if not ok or IsSecret(usable) then return true end
+    return usable == true
 end
 
 local bagCounts = {} -- [key] = { build =, count =, bag =, slot =, itemID = }
