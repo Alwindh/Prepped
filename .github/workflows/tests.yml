@@ -83,3 +83,58 @@ jobs:
             exit 1
           fi
           echo "Version $old -> $new; release tag v$new-release is free."
+
+  # Every push to main: once the tests pass, release the version in prepped.toc
+  # if it has no release tag yet (otherwise nothing happens). Any later push
+  # also releases a version whose own push GitHub dropped (v3.1.0, 2026-12-02).
+  release:
+    if: github.event_name == 'push'
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Get version from TOC
+        id: get_version
+        run: |
+          VERSION=$(grep "## Version:" prepped.toc | sed 's/## Version: //' | tr -d '\r')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "tag=v$VERSION-release" >> $GITHUB_OUTPUT
+
+      - name: Skip if this version is already released
+        id: check
+        env:
+          TAG: ${{ steps.get_version.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "$TAG already exists; nothing to release."
+            echo "release=false" >> $GITHUB_OUTPUT
+          else
+            echo "release=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Package Addon
+        if: steps.check.outputs.release == 'true'
+        run: |
+          mkdir Prepped
+          # The addon's files only (not tests/)
+          cp *.lua *.toc Prepped/
+          if [ -f LICENSE ]; then cp LICENSE Prepped/; fi
+          zip -r Prepped.zip Prepped/
+
+      - name: Create Release
+        if: steps.check.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.get_version.outputs.tag }}
+          name: Prepped ${{ steps.get_version.outputs.version }}
+          files: Prepped.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

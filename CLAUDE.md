@@ -10,7 +10,7 @@ Every PR that changes the addon must bump `## Version:` in `prepped.toc` in the 
 - minor (`2.5.0` -> `2.6.0`): new reminders, options or features
 - major: breaking changes to settings or behaviour
 
-`.github/workflows/release.yml` publishes a GitHub release (tag `v<version>-release`) when a push to `main` changes `prepped.toc`, and an hourly run releases the `prepped.toc` version if it has no tag yet (GitHub sometimes drops a push). So bumping the version and merging is what makes the release. The `version` job in `tests.yml` fails a PR whose addon files changed without a bump, or whose new version already has a release tag.
+The `release` job in `.github/workflows/tests.yml` runs on every push to `main` once the tests pass, and publishes a GitHub release (tag `v<version>-release`) for the `prepped.toc` version if that tag doesn't exist yet. So bumping the version and merging is what makes the release. The `version` job in `tests.yml` fails a PR whose addon files changed without a bump, or whose new version already has a release tag.
 
 ## Tests
 
