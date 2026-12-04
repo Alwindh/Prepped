@@ -388,6 +388,35 @@ R("tracking: dwarf finds treasure", { class = "PRIEST", spells = { 2481 } }, { "
 R("tracking: druid humanoids only in cat form", { class = "DRUID", spells = { 5225 } }, {}, { "Missing Track Humanoids" })
 R("tracking: druid in cat form", { class = "DRUID", spells = { 5225 }, form = 1 }, { "Missing Track Humanoids" })
 R("tracking: not while resting", { class = "WARRIOR", spells = { 2383 }, resting = true }, {}, { "Missing Find Herbs" })
+-- A sleeping bag makes you rested out in the world: not resting for Prepped.
+-- Matched by its English name only (the Forever spell ID isn't known yet).
+do
+    local BAG = 9900001
+    Run("sleeping bag: no supply reminders", { class = "WARRIOR", level = 30, resting = true, bags = JERKY, buffs = { { spellId = BAG } } },
+        {}, { "Buy food (5 left)" })
+    Run("sleeping bag: tracking still reminded", { class = "WARRIOR", spells = { 2383 }, resting = true, buffs = { { spellId = BAG } } },
+        { "Missing Find Herbs" })
+
+    -- No buff: using the bag counts, until you stop being rested.
+    local S = { class = "WARRIOR", level = 30, spells = { 2383 }, resting = false, bags = JERKY, time = NOW }
+    local env = Setup(S)
+    env.__fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", BAG)
+    S.resting = true
+    env.__fire("PLAYER_UPDATE_RESTING")
+    env.Prepped:CheckReminders()
+    local shown = VisibleReminders(env)
+    Check("sleeping bag used: no supply reminders", not Has(shown, "Buy food (5 left)"), table.concat(shown, " | "))
+    Check("sleeping bag used: tracking still reminded", Has(shown, "Missing Find Herbs"), table.concat(shown, " | "))
+    S.resting = false
+    S.time = NOW + 120
+    env.__fire("PLAYER_UPDATE_RESTING")
+    S.resting = true -- walked into an inn
+    env.__fire("PLAYER_UPDATE_RESTING")
+    env.Prepped:CheckReminders()
+    shown = VisibleReminders(env)
+    Check("sleeping bag left, then an inn: supply reminders", Has(shown, "Buy food (5 left)"), table.concat(shown, " | "))
+    Check("sleeping bag: no Lua errors", #env.__errors == 0, table.concat(env.__errors, " || "))
+end
 R("tracking: not in combat", { class = "WARRIOR", spells = { 2383 }, inCombat = true }, {}, { "Missing Find Herbs" })
 R("tracking: older client (tracking texture)", { class = "WARRIOR", spells = { 2383 }, trackingAPI = "texture" }, { "Missing Find Herbs" })
 R("tracking: older client, tracking on", { class = "WARRIOR", spells = { 2383 }, trackingAPI = "texture", tracking = 2383 }, {}, { "Missing Find Herbs" })
