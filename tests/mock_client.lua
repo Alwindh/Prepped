@@ -75,6 +75,7 @@ def("Drink", 430, 431, 432, 1133, 1135, 1137)
 def("Food", 433, 434, 435, 1127, 1129, 1131)
 def("Well Fed", 1248406, 19705, 19706, 19708, 19709, 19710, 19711, 24799) -- 1248406: Forever's cooked food
 def("Camp Benefits", 1229741)
+def("Cozy Sleeping Bag", 9900001) -- made-up ID: Forever's isn't known, Prepped matches the name
 -- Tracking
 def("Find Herbs", 2383); def("Find Minerals", 2580); def("Find Treasure", 2481)
 def("Sense Undead", 5502); def("Sense Demons", 5500); def("Track Humanoids", 5225)

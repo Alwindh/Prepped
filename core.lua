@@ -70,7 +70,7 @@ end
 --                         group message (a number or { count =, name = }) and
 --                         optionally an icon
 --   supply                a supply reminder: only at supply time (Prepped:IsSupplyTime)
---   adventuring           only while not resting
+--   adventuring           only while not resting (a sleeping bag doesn't count)
 --   outOfCombat, noTravel not in combat / not mounted or in a travel form
 --   suppressedBy          { ruleId, ... }: skipped when one of these showed
 --                         earlier in the module's list
@@ -559,12 +559,24 @@ function Prepped:ChooseSpell(rule)
     return nil
 end
 
+-- The Cozy Sleeping Bag makes you rested out in the world. That isn't resting
+-- for Prepped: no supply reminders, and the "not resting" reminders still show.
+-- Spotted by its buff, or by using it (until you stop being rested).
+-- Its Forever spell ID isn't known yet, so this matches the English name only.
+local SLEEPING_BAG = API.SpellFamily("Cozy Sleeping Bag", {}, { aura = true, englishNames = { "Cozy Sleeping Bag" } })
+local IsSleepingBag = API.Matcher(SLEEPING_BAG)
+local SLEEPING_BAG_GRACE = 60 -- seconds from using the bag to becoming rested
+
 -- UNIT_SPELLCAST_SUCCEEDED: rules with rememberCasts = family (any table with
 -- an idSet of spell IDs) remember the spell you cast from it (e.g. which demon
 -- you summon, or the use spell of the weapon oil you applied).
 function Prepped:OnPlayerSpellCast(spellID)
     if type(spellID) ~= "number" or API.IsSecret(spellID) then return false end
     local changed = false
+    if IsSleepingBag(C_Spell.GetSpellName(spellID), spellID) then
+        self.sleepingBagUsedAt = GetTime()
+        changed = true
+    end
     for _, rule in ipairs(self.AllRules) do
         local family = rule.rememberCasts
         if family and family.idSet[spellID] then
@@ -634,11 +646,32 @@ end
 -- Character state, read once per check and shared by every module.
 Prepped.passState = { resting = false, inCombat = false, traveling = false, supplyTime = false }
 
+function Prepped:InSleepingBag()
+    local usedAt = self.sleepingBagUsedAt
+    if usedAt then
+        if IsResting() or GetTime() - usedAt < SLEEPING_BAG_GRACE then return true end
+        self.sleepingBagUsedAt = nil
+    end
+    return (API.FindPlayerBuff(IsSleepingBag)) == "present"
+end
+
+-- Rested in a city or inn (not in a sleeping bag).
+function Prepped:IsResting()
+    return IsResting() and not self:InSleepingBag() and true or false
+end
+
+-- PLAYER_UPDATE_RESTING: leaving the sleeping bag ends its resting.
+function Prepped:OnRestingChanged()
+    if not IsResting() and self.sleepingBagUsedAt and GetTime() - self.sleepingBagUsedAt >= SLEEPING_BAG_GRACE then
+        self.sleepingBagUsedAt = nil
+    end
+end
+
 -- Supply reminders (reagents, ammo, repairs, ...) show while resting in a city
 -- or inn, at a vendor, out of combat for a minute after joining a group, and
 -- during a ready check (see supplies.lua).
 function Prepped:IsSupplyTime(resting, inCombat)
-    if resting == nil then resting = IsResting() end
+    if resting == nil then resting = self:IsResting() end
     if resting or self.forceSupplies == true then return true end
     if self.merchantOpen and self:IsRuleEnabled("general_vendor_check") then return true end
     local now = GetTime()
@@ -667,7 +700,7 @@ function Prepped:EvaluateReminders()
     end
 
     local state = self.passState
-    state.resting = IsResting() and true or false
+    state.resting = self:IsResting()
     state.inCombat = API.InCombat()
     state.traveling = API.IsTraveling()
     state.supplyTime = self:IsSupplyTime(state.resting, state.inCombat)
@@ -987,6 +1020,7 @@ local handlers = {
     GROUP_LEFT = function() Prepped:OnGroupLeft() end,
     READY_CHECK = function(_, timeLeft) Prepped:OnReadyCheck(timeLeft) end,
     READY_CHECK_FINISHED = function() Prepped:OnReadyCheckFinished() end,
+    PLAYER_UPDATE_RESTING = function() Prepped:OnRestingChanged() end,
     MERCHANT_SHOW = function() Prepped.merchantOpen = true end,
     MERCHANT_CLOSED = function() Prepped.merchantOpen = nil end,
 
@@ -995,7 +1029,6 @@ local handlers = {
     DISPLAY_SIZE_CHANGED = function() ns.Display:OnScreenChanged() end,
 
     -- State changes that only need a re-check
-    PLAYER_UPDATE_RESTING = false,
     PLAYER_MOUNT_DISPLAY_CHANGED = false,
     UPDATE_SHAPESHIFT_FORM = false,
     PLAYER_ALIVE = false,

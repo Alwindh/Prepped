@@ -172,6 +172,7 @@ function Prepped:PrintDebugReport()
     end
 
     local buffs = API.ListPlayerBuffs()
+    DebugLine("Resting: %s, in a sleeping bag: %s", tostring(IsResting() and true or false), tostring(Prepped:InSleepingBag()))
     DebugLine("Buffs on you: %s", buffs and ListOrNone(buffs) or "hidden right now")
     local bagFood, tooltipsNameBuff = API.DescribeBagFood()
     DebugLine("Food and drink in your bags: %s", ListOrNone(bagFood))
