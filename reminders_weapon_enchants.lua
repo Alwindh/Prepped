@@ -1,8 +1,9 @@
 -- reminders_weapon_enchants.lua
 -- Sharpening stones, weightstones and weapon oils, for every class. In Forever
 -- they are "Temporary" weapon enchants and sit next to a poison, shaman imbue or
--- warlock stone (those have their own reminders). Both reminders only show while
--- you carry a stone or oil that fits your weapon and helps your class.
+-- warlock stone (those have their own reminders). The reminder only shows while
+-- you're out adventuring, carry a stone or oil that fits your weapon and helps
+-- your class, and the weapon has none on it. It never asks you to buy or make one.
 
 local _, ns = ...
 local API, L, Action = ns.API, ns.L, ns.Action
@@ -93,33 +94,32 @@ end
 
 -- The stone or oil for a weapon of this kind: the one you applied last if you
 -- carry it, else the first of ITEMS you carry, counting only what helps your
--- class and what you can use (level). Returns itemID, bag, slot, count, or nil.
+-- class and what you can use (level). Returns itemID, bag, slot, or nil.
 local function ChooseItem(kind)
     local remembered = Prepped:GetRememberedSpell(RULE_ID)
-    local firstID, firstBag, firstSlot, firstCount
+    local firstID, firstBag, firstSlot
     for _, entry in ipairs(ITEMS) do
-        local bag, slot, count = API.FindBagItem(entry.id)
+        local bag, slot = API.FindBagItem(entry.id)
         if bag and Fits(entry, kind) and Helps(entry) and API.CanUseItem(entry.id) then
             LearnUseSpell(entry.id)
-            if remembered ~= nil and itemByUseSpell[remembered] == entry.id then return entry.id, bag, slot, count end
-            if not firstID then firstID, firstBag, firstSlot, firstCount = entry.id, bag, slot, count end
+            if remembered ~= nil and itemByUseSpell[remembered] == entry.id then return entry.id, bag, slot end
+            if not firstID then firstID, firstBag, firstSlot = entry.id, bag, slot end
         end
     end
-    return firstID, firstBag, firstSlot, firstCount
+    return firstID, firstBag, firstSlot
 end
 
 -- Your weapons, read on each check: the stone or oil for each (itemID, bag,
--- bagSlot, count; itemID is nil without one that fits), whether one is on it
--- (has) and its milliseconds left.
+-- bagSlot; itemID is nil without one that fits) and whether one is on it (has).
 local MAIN, OFF = { slot = API.MAIN_HAND_SLOT }, { slot = API.OFF_HAND_SLOT }
 
 local function ReadHand(hand)
     local subclass = API.GetEquippedWeaponSubclass(hand.slot)
     local kind = subclass and WEAPON_KINDS[subclass]
     hand.isWeapon = subclass ~= nil
-    hand.itemID, hand.bag, hand.bagSlot, hand.count, hand.has, hand.msLeft = nil, nil, nil, nil, false, nil
-    if kind then hand.itemID, hand.bag, hand.bagSlot, hand.count = ChooseItem(kind) end
-    if hand.itemID then hand.has, hand.msLeft = API.GetWeaponTempEnchant(hand.slot) end
+    hand.itemID, hand.bag, hand.bagSlot, hand.has = nil, nil, nil, false
+    if kind then hand.itemID, hand.bag, hand.bagSlot = ChooseItem(kind) end
+    if hand.itemID then hand.has = API.GetWeaponTempEnchant(hand.slot) end
 end
 
 local function ReadHands()
@@ -132,14 +132,7 @@ local function Missing(hand)
     return hand.itemID ~= nil and not hand.has
 end
 
--- The weapon whose stone or oil runs out first, of those you can renew.
-local function FirstToExpire(main, off)
-    local first = (main.itemID and main.msLeft) and main or nil
-    if off.itemID and off.msLeft and (not first or off.msLeft < first.msLeft) then first = off end
-    return first
-end
-
-local function CheckMissing(rule)
+local function CheckMissing()
     local main, off = ReadHands()
     if Missing(main) then
         local text
@@ -155,21 +148,7 @@ local function CheckMissing(rule)
     if Missing(off) then
         return format(L["Apply %s to your off hand"], API.GetItemName(off.itemID)), nil, API.GetItemIcon(off.itemID)
     end
-    local hand = FirstToExpire(main, off)
-    if hand and Prepped:IsLowEnabled(rule.id) and hand.msLeft / 1000 <= Prepped:GetRuleThreshold(rule.id) then
-        return format(L["%s expires in %s"], L["Weapon enchant"], ns.FormatDuration(hand.msLeft / 1000)), nil, API.GetItemIcon(hand.itemID)
-    end
     return nil
-end
-
--- The stone or oil you'd use that you have the fewest of (dual wielding, the
--- weapons can take different ones).
-local function CheckStock(rule)
-    local main, off = ReadHands()
-    local hand = main.itemID and main or nil
-    if off.itemID and (not hand or off.count < hand.count) then hand = off end
-    if not hand or hand.count >= Prepped:GetRuleThreshold(rule.id) then return nil end
-    return format(L["Buy %s (%d left)"], API.GetItemName(hand.itemID), hand.count), hand.count, API.GetItemIcon(hand.itemID)
 end
 
 -- For /prepped debug: "Name id xCount (where it goes)" per stone and oil in your
@@ -211,24 +190,18 @@ Prepped:RegisterModule({
     reminders = {
         {
             -- Both weapons when dual wielding. Clicking puts the stone or oil on the
-            -- weapon that lacks one (else the one running out first).
-            id = RULE_ID, label = L["Missing Weapon Enchant"], hasLowWarningToggle = true, defaultThreshold = 60, range = { 0, 600, 10 },
+            -- weapon that lacks one, the main hand first.
+            id = RULE_ID, label = L["Missing Weapon Enchant"],
             description = L["When you're not resting or mounted, reminds you to keep a sharpening stone, weightstone or weapon oil on your weapons (both when dual wielding), if you carry one that fits them. Stones count for classes that fight in melee, oils for mana users; poisons and imbues don't count. Clicking it applies one from your bags: the one you used last, if you still have it."],
             adventuring = true, noTravel = true,
             rememberCasts = USE_SPELLS,
             check = CheckMissing,
             action = function()
                 local main, off = ReadHands()
-                local hand = (Missing(main) and main) or (Missing(off) and off) or FirstToExpire(main, off)
+                local hand = (Missing(main) and main) or (Missing(off) and off) or nil
                 if not hand then return nil end
                 return Action.UseItem(hand.bag, hand.bagSlot, hand.itemID, hand.slot)
             end,
-        },
-        {
-            id = "general_weapon_enchant_stock", label = L["Low on Weapon Enchants"], defaultThreshold = 5, unit = "count", range = { 0, 40, 1 },
-            description = L["While resting, warns when you have fewer than this of the sharpening stone, weightstone or weapon oil you use. Only when you carry one that fits your weapons."],
-            supply = true,
-            check = CheckStock,
         },
     },
 })
