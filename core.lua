@@ -143,7 +143,7 @@ Prepped:RegisterRules("General", {
 --     profiles = { ["Name - Realm"] = profile },
 --     appearance = { fontSize, minWidth, fontColor = { r, g, b }, bgColor = { r, g, b, a },
 --                    showIcons, growUp, clickable, position = { x, y },  -- these four: nil = default
---                    sealPosition, shoutPosition, sliceAndDicePosition, shieldPosition = { x, y } },  -- in-combat bars (combat_warning.lua)
+--                    sealPosition, shoutPosition, ... = { x, y } },  -- each in-combat bar's positionKey,  -- in-combat bars (combat_warning.lua)
 --     characters = { ["Name - Realm"] = { snoozed = { [ruleId] = until }, lastSpell = { [ruleId] = spellID } } },
 -- }
 -- profile = { enabledRules = {}, enabledLowRules = {}, thresholds = {} } holds only
@@ -197,7 +197,9 @@ local function RepairAppearance(settings)
     for key in pairs(DISPLAY_DEFAULTS) do
         if app[key] ~= nil and type(app[key]) ~= "boolean" then app[key] = nil end
     end
-    for _, key in ipairs({ "position", "sealPosition", "shoutPosition", "sliceAndDicePosition", "shieldPosition" }) do
+    local positionKeys = { "position" }
+    for _, warning in ipairs(ns.CombatWarnings or {}) do positionKeys[#positionKeys + 1] = warning.positionKey end
+    for _, key in ipairs(positionKeys) do
         local position = app[key]
         if position ~= nil and (type(position) ~= "table" or type(position.x) ~= "number" or type(position.y) ~= "number") then
             app[key] = nil
@@ -1010,6 +1012,7 @@ local handlers = {
     UNIT_INVENTORY_CHANGED = false, -- weapon poisons/imbues, ammo
     UNIT_HAPPINESS = false,
     MINIMAP_UPDATE_TRACKING = false, -- tracking turned on or off
+    PLAYER_TARGET_CHANGED = false,   -- target debuff bars
 }
 
 -- Unit events only for the units we care about (avoids firing for every nameplate/raid member).

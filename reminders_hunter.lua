@@ -21,6 +21,9 @@ local TAME_BEAST = API.SpellFamily("Tame Beast", { 1515 }, { class = "HUNTER" })
 local ASPECTS = API.SpellFamily("Aspects", Join(HAWK, MONKEY, CHEETAH, PACK, BEAST, WILD), { class = "HUNTER", aura = true })
 local GROWL = API.SpellFamily("Growl", { 2649, 14916, 14917, 14918, 14919, 14920, 14921 }, { class = "HUNTER" })
 
+local HUNTERS_MARK = API.SpellFamily("Hunter's Mark", { 1130, 14323, 14324, 14325 }, { class = "HUNTER" })
+ns.CombatWarning.TargetDebuff("HuntersMark", "hunter_mark_combat", "HUNTER", HUNTERS_MARK, "huntersMarkPosition", 110, "Hunter's Mark warning")
+
 local IsAspect = API.Matcher(ASPECTS)
 local IsGrowl = API.Matcher(GROWL)
 
@@ -130,6 +133,11 @@ Prepped:RegisterModule({
                 if not name then return nil end
                 return Action.Macro("/petautocastoff " .. name, format(L["Turn off %s autocast"], name))
             end,
+        },
+        {
+            id = "hunter_mark_combat", label = L["Hunter's Mark on Target in Combat"], defaultEnabled = false, hasLowWarningToggle = true,
+            defaultThreshold = 5, range = { 1, 10, 1 },
+            description = L["In combat, shows a bar while the enemy you target has no Hunter's Mark (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
         {
             id = "hunter_pet_food", label = L["Low Pet Food"], defaultThreshold = 20, unit = "count", range = { 0, 100, 5 },

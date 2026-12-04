@@ -49,6 +49,15 @@ ns.CombatWarning.New({
     debugLabel = "Seal warning",
     notReadyText = L["The Seal warning is off, or you don't know a Seal yet."],
 })
+local JUDGEMENT = API.SpellFamily("Judgement", { 20271 }, { class = "PALADIN" })
+local JUDGEMENT_DEBUFFS = API.SpellFamily("Judgement debuffs", {
+    21183, 20188, 20300, 20301, 20302, 20303, -- Judgement of the Crusader
+    20185, 20344, 20345, 20346,               -- Judgement of Light
+    20186, 20354, 20355,                      -- Judgement of Wisdom
+    20184,                                    -- Judgement of Justice
+}, { class = "PALADIN" })
+ns.CombatWarning.TargetDebuff("Judgement", "paladin_judgement_combat", "PALADIN", JUDGEMENT_DEBUFFS, "judgementPosition", 110,
+    "Judgement warning", JUDGEMENT)
 local DIVINE_INTERVENTION = API.SpellFamily("Divine Intervention", { 19752 }, { class = "PALADIN" })
 
 local IsPaladinAura = API.Matcher(AURAS)
@@ -136,6 +145,11 @@ Prepped:RegisterModule({
             id = "paladin_seal_combat", label = L["Seal Warning in Combat"], hasLowWarningToggle = true,
             defaultThreshold = 5, range = { 1, 10, 1 },
             description = L["In combat, shows a bar while you have no Seal up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
+        },
+        {
+            id = "paladin_judgement_combat", label = L["Judgement on Target in Combat"], defaultEnabled = false, hasLowWarningToggle = true,
+            defaultThreshold = 5, range = { 1, 10, 1 },
+            description = L["In combat, shows a bar while the enemy you target has none of the Judgements of the Crusader, Light, Wisdom or Justice (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
         {
             id = "paladin_kings", label = L["Low Symbol of Kings"], defaultThreshold = 50, unit = "count", range = { 0, 200, 10 },

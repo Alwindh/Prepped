@@ -1058,6 +1058,10 @@ local function CombatBarCase(bar)
     local env = Mock.BuildEnv(S)
     LoadAddon(env)
     local P, name = env.Prepped, bar.name
+    if bar.target then
+        Check(tag .. "off by default", not P:IsRuleEnabled(bar.ruleId))
+        P:SetRuleEnabled(bar.ruleId, true)
+    end
     P:CheckReminders()
     local missing, low = BarParts(env, name)
     local root = env["Prepped" .. name .. "Warning"]
@@ -1066,7 +1070,8 @@ local function CombatBarCase(bar)
     if low and root and warning then
         if missing then
             local group = missing.groups["Prepped" .. name .. "Missing"]
-            Check(tag .. "missing part watches the buff", group.filter == "HELPFUL" and missing.unit == "player"
+            Check(tag .. "missing part watches the aura", group.filter == (bar.target and "HARMFUL" or "HELPFUL")
+                and missing.unit == (bar.target and "target" or "player")
                 and group.options.candidateFilters.includeSpellIDs[bar.ids[1]] == true and group.options.candidateFilters.includeSpellIDs[bar.ids[2]] == true
                 and group.options.maxFrameCount == 1)
             Check(tag .. "missing group is one bar wide (+1 px)", group.options.layout.elementWidth == 401, group.options.layout.elementWidth)
@@ -1083,8 +1088,21 @@ local function CombatBarCase(bar)
         Check(tag .. "hidden out of combat", root:GetAlpha() == 0, root:GetAlpha())
 
         S.inCombat = true
+        S.target = bar.target and {} or nil
         env.__fire("PLAYER_REGEN_DISABLED")
         Check(tag .. "shown in combat", root:GetAlpha() == 1, root:GetAlpha())
+        if bar.target then
+            for _, case in ipairs({ { "no target", nil }, { "a dead target", { dead = true } }, { "a friendly target", { friendly = true } } }) do
+                S.target = case[2]
+                env.__fire("PLAYER_TARGET_CHANGED")
+                env.__tick(0.3)
+                Check(tag .. "hidden with " .. case[1], root:GetAlpha() == 0, root:GetAlpha())
+            end
+            S.target = {}
+            env.__fire("PLAYER_TARGET_CHANGED")
+            env.__tick(0.3)
+            Check(tag .. "back with an enemy targeted", root:GetAlpha() == 1, root:GetAlpha())
+        end
         S.inCombat = false
         env.__fire("PLAYER_REGEN_ENABLED")
         env.__tick(1)
@@ -1155,6 +1173,28 @@ do
     local missing = BarParts(env, "Shield")
     local ids = missing and missing.groups.PreppedShieldMissing.options.candidateFilters.includeSpellIDs or {}
     Check("lightning shield warning: Water Shield counts", ids[900001] == true and ids[324] == true)
+end
+CombatBarCase({ label = "sunder armor", class = "WARRIOR", spells = { 7386 }, name = "SunderArmor", ruleId = "warrior_sunder_combat",
+    ids = { 7386, 11597 }, threshold = 5, debugLabel = "Sunder Armor warning", target = true,
+    missingText = "No Sunder Armor on your target", lowText = "Sunder Armor running out on your target" })
+CombatBarCase({ label = "demoralizing shout", class = "WARRIOR", spells = { 1160 }, name = "DemoralizingShout", ruleId = "warrior_demo_shout_combat",
+    ids = { 1160, 11556 }, threshold = 5, debugLabel = "Demoralizing Shout warning", target = true,
+    missingText = "No Demoralizing Shout on your target", lowText = "Demoralizing Shout running out on your target" })
+CombatBarCase({ label = "hunter's mark", class = "HUNTER", spells = { 1130 }, name = "HuntersMark", ruleId = "hunter_mark_combat",
+    ids = { 1130, 14325 }, threshold = 5, debugLabel = "Hunter's Mark warning", target = true,
+    missingText = "No Hunter's Mark on your target", lowText = "Hunter's Mark running out on your target" })
+CombatBarCase({ label = "judgement", class = "PALADIN", spells = { 20271 }, name = "Judgement", ruleId = "paladin_judgement_combat",
+    ids = { 21183, 20355 }, threshold = 5, debugLabel = "Judgement warning", target = true,
+    missingText = "No Judgement on your target", lowText = "Judgement running out on your target" })
+do
+    -- A warrior with Battle Shout and Sunder Armor on: /prepped combattest shows both
+    local env = Mock.BuildEnv({ class = "WARRIOR", spells = { 6673, 7386 }, time = NOW, auraContainers = true })
+    LoadAddon(env)
+    env.Prepped:SetRuleEnabled("warrior_sunder_combat", true)
+    env.Prepped:CheckReminders()
+    pcall(env.SlashCmdList.PREPPED, "combattest")
+    Check("combat bars: combattest shows every bar that's on", env.PreppedBattleShoutWarning:GetAlpha() == 1
+        and env.PreppedSunderArmorWarning:GetAlpha() == 1 and env.PreppedDemoralizingShoutWarning == nil)
 end
 CombatBarCase({ label = "slice and dice", class = "ROGUE", spells = { 5171 }, name = "SliceAndDice", ruleId = "rogue_slice_and_dice_combat",
     ids = { 5171, 6774 }, threshold = 3, debugLabel = "Slice and Dice warning", lowOnly = true,
