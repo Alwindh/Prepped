@@ -383,4 +383,6 @@ ns.AddTranslations("frFR", {
     ["This client can't draw buffs for add-ons, so there's no in-combat warning."] = "Ce client ne peut pas afficher d'effets pour les add-ons, il n'y a donc pas d'alerte de combat.",
     ["Your class has no in-combat warning."] = "Votre classe n'a pas d'alerte de combat.",
     ["show your in-combat warning for 20 seconds"] = "afficher votre alerte de combat pendant 20 secondes",
+    ["Lightning Shield Warning in Combat"] = "Alerte Bouclier de foudre en combat",
+    ["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combat, affiche une barre tant que vous n'avez pas de Bouclier de foudre (ou Bouclier d'eau), par exemple quand ses charges sont épuisées. Déplacez-la avec /prepped move ; /prepped combattest l'affiche pendant 20 secondes.",
 })

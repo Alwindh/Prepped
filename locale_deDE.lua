@@ -383,4 +383,6 @@ ns.AddTranslations("deDE", {
     ["This client can't draw buffs for add-ons, so there's no in-combat warning."] = "Dieser Client kann keine Buffs für Add-ons zeichnen, daher gibt es keine Kampf-Warnung.",
     ["Your class has no in-combat warning."] = "Deine Klasse hat keine Kampf-Warnung.",
     ["show your in-combat warning for 20 seconds"] = "deine Kampf-Warnung 20 Sekunden lang zeigen",
+    ["Lightning Shield Warning in Combat"] = "Blitzschlagschild-Warnung im Kampf",
+    ["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange kein Blitzschlagschild (oder Wasserschild) aktiv ist, zum Beispiel wenn seine Aufladungen verbraucht sind. Mit /prepped move verschieben; /prepped combattest zeigt ihn 20 Sekunden lang.",
 })

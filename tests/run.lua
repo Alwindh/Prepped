@@ -1144,6 +1144,18 @@ CombatBarCase({ label = "seal", class = "PALADIN", spells = { 20154 }, name = "S
     threshold = 5, debugLabel = "Seal warning", missingText = "Missing Seal", lowText = "Seal running out" })
 CombatBarCase({ label = "battle shout", class = "WARRIOR", spells = { 6673 }, name = "BattleShout", ruleId = "warrior_battle_shout_combat",
     ids = { 6673, 25289 }, threshold = 5, debugLabel = "Battle Shout warning", missingText = "Missing Battle Shout", lowText = "Battle Shout running out" })
+CombatBarCase({ label = "lightning shield", class = "SHAMAN", spells = { 324 }, name = "Shield", ruleId = "shaman_shield_combat",
+    ids = { 324, 10432 }, threshold = 5, debugLabel = "Shield warning", missingText = "Missing Lightning Shield",
+    lowText = "Lightning Shield running out" })
+do
+    -- Water Shield (known by its English name only) counts too, under its learned spell ID
+    local env = Mock.BuildEnv({ class = "SHAMAN", spells = { 324, 900001 }, time = NOW, auraContainers = true })
+    LoadAddon(env)
+    env.Prepped:CheckReminders()
+    local missing = BarParts(env, "Shield")
+    local ids = missing and missing.groups.PreppedShieldMissing.options.candidateFilters.includeSpellIDs or {}
+    Check("lightning shield warning: Water Shield counts", ids[900001] == true and ids[324] == true)
+end
 CombatBarCase({ label = "slice and dice", class = "ROGUE", spells = { 5171 }, name = "SliceAndDice", ruleId = "rogue_slice_and_dice_combat",
     ids = { 5171, 6774 }, threshold = 3, debugLabel = "Slice and Dice warning", lowOnly = true,
     lowText = "Slice and Dice running out" })

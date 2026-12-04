@@ -1,6 +1,6 @@
 -- combat_warning.lua
 -- In-combat buff bars: "Missing X" and "X running out" (Paladin Seals, Battle
--- Shout, Slice and Dice). The class modules create them with CombatWarning.New.
+-- Shout, Slice and Dice, Lightning Shield). The class modules create them with CombatWarning.New.
 --
 -- Forever hides buffs from add-ons in combat, so Prepped can't check these the
 -- way it checks other buffs. Blizzard_AuraContainer can still draw a buff in
@@ -60,9 +60,12 @@ local function ClientCanDraw()
     return clientCanDraw
 end
 
+-- The family's listed spell IDs, and learned spells it only knows by name
+-- (Water Shield): those are read when the bar is built.
 local function CandidateFilters(family)
     local ids = {}
     for _, id in ipairs(family.ids) do ids[id] = true end
+    for _, id in ipairs(API.GetKnownFamilyIDs(family)) do ids[id] = true end
     return { includeSpellIDs = ids }
 end
 
