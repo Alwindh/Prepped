@@ -388,6 +388,26 @@ R("tracking: dwarf finds treasure", { class = "PRIEST", spells = { 2481 } }, { "
 R("tracking: druid humanoids only in cat form", { class = "DRUID", spells = { 5225 } }, {}, { "Missing Track Humanoids" })
 R("tracking: druid in cat form", { class = "DRUID", spells = { 5225 }, form = 1 }, { "Missing Track Humanoids" })
 R("tracking: not while resting", { class = "WARRIOR", spells = { 2383 }, resting = true }, {}, { "Missing Find Herbs" })
+-- Use the sleeping bag while leveling (English names only, like the bag itself)
+do
+    local BAG_ITEM, WELL_RESTED = 900020, 9900002
+    local SB = { { bag = 0, slot = 2, itemID = BAG_ITEM, count = 1 } }
+    local USE = "Use Cozy Sleeping Bag"
+    local env = Run("sleeping bag: reminded when carried", { class = "WARRIOR", level = 30, bags = SB, buffs = {} }, { USE })
+    Check("sleeping bag: click uses it", ActionFor(env, USE):find("item=0 2", 1, true) ~= nil, ActionFor(env, USE))
+    Run("sleeping bag: none carried", { class = "WARRIOR", level = 30, buffs = {} }, {}, { USE })
+    Run("sleeping bag: not below level 10", { class = "WARRIOR", level = 9, bags = SB, buffs = {} }, {}, { USE })
+    Run("sleeping bag: not at max level", { class = "WARRIOR", level = 60, bags = SB, buffs = {} }, {}, { USE })
+    Run("sleeping bag: on cooldown", { class = "WARRIOR", level = 30, bags = SB, buffs = {}, itemCooldowns = { [BAG_ITEM] = 1200 } }, {}, { USE })
+    Run("sleeping bag: Well-Rested up", { class = "WARRIOR", level = 30, bags = SB, buffs = { { spellId = WELL_RESTED, expires = NOW + 3600 } } },
+        {}, { USE, "Well-Rested expires in 1h" })
+    Run("sleeping bag: Well-Rested expiring", { class = "WARRIOR", level = 30, bags = SB, buffs = { { spellId = WELL_RESTED, expires = NOW + 120 } } },
+        { "Well-Rested expires in 2m" })
+    Run("sleeping bag: not while resting", { class = "WARRIOR", level = 30, resting = true, bags = SB, buffs = {} }, {}, { USE })
+    Run("sleeping bag: not in combat", { class = "WARRIOR", level = 30, inCombat = true, bags = SB, buffs = {} }, {}, { USE })
+    Run("sleeping bag: not mounted", { class = "WARRIOR", level = 30, mounted = true, bags = SB, buffs = {} }, {}, { USE })
+end
+
 -- A sleeping bag makes you rested out in the world: not resting for Prepped.
 -- Matched by its English name only (the Forever spell ID isn't known yet).
 do

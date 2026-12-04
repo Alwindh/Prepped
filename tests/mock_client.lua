@@ -32,6 +32,7 @@
 --   secretBuffs, neverSecret { [spellID] = true }: individually hidden / never-hidden buffs
 --   reagentEconomy           the Legacy perk is learned (vendor reagents aren't needed)
 --   reagentFreeSpells        { [spellID] = true }: castable without its reagent (a perk Prepped doesn't know)
+--   itemCooldowns            { [itemID] = seconds left } on an item's cooldown
 --   freeBagSlots             free slots in the backpack (default: 16 minus the items in bag 0)
 --   uncachedItems            { [itemID] = true }: item data not loaded yet (GetItemInfo/GetItemSpell return nil)
 --   tooltipsDontNameBuff     food tooltips word the food buff differently from the buff's name
@@ -75,7 +76,8 @@ def("Drink", 430, 431, 432, 1133, 1135, 1137)
 def("Food", 433, 434, 435, 1127, 1129, 1131)
 def("Well Fed", 1248406, 19705, 19706, 19708, 19709, 19710, 19711, 24799) -- 1248406: Forever's cooked food
 def("Camp Benefits", 1229741)
-def("Cozy Sleeping Bag", 9900001) -- made-up ID: Forever's isn't known, Prepped matches the name
+def("Cozy Sleeping Bag", 9900001) -- made-up IDs: Forever's aren't known, Prepped matches the names
+def("Well-Rested", 9900002)
 -- Tracking
 def("Find Herbs", 2383); def("Find Minerals", 2580); def("Find Treasure", 2481)
 def("Sense Undead", 5502); def("Sense Demons", 5500); def("Track Humanoids", 5225)
@@ -200,6 +202,7 @@ local ITEMS = {
     [900003] = { name = "Berry Smoothie", classID = 0, subClassID = 5, spell = 430, use = DRINK, wellFed = "5% experience from kills" },
     [1251] = { name = "Linen Bandage", classID = 0, subClassID = 7 },
     [6948] = { name = "Hearthstone", classID = 15, subClassID = 0 },
+    [900020] = { name = "Cozy Sleeping Bag", classID = 15, subClassID = 0, spell = 9900001 }, -- made-up ID
     -- Reagents
     [17020] = { name = "Arcane Powder" }, [17031] = { name = "Rune of Teleportation" }, [17032] = { name = "Rune of Portals" },
     [17030] = { name = "Ankh" }, [17058] = { name = "Fish Oil" }, [17057] = { name = "Shiny Fish Scales" },
@@ -669,6 +672,12 @@ function Mock.BuildEnv(S)
             end
         end,
         -- free slots, bag family (0 = any item)
+        -- start, duration, enabled (S.itemCooldowns = { [itemID] = seconds left })
+        GetItemCooldown = function(id)
+            local left = S.itemCooldowns and S.itemCooldowns[id]
+            if left then return (S.time or 1000) - 1, left + 1, 1 end
+            return 0, 0, 1
+        end,
         GetContainerNumFreeSlots = function(bag)
             if bag == 0 and S.freeBagSlots then return S.freeBagSlots, 0 end
             local used = 0

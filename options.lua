@@ -200,7 +200,7 @@ local function BuildGeneralPage(category, layout)
         "general_group_announce", "general_group_announce_raids" })
 
     Header(layout, L["Leveling"])
-    AddRules(category, layout, { "general_food", "general_camp", "general_talents", "general_legacy" })
+    AddRules(category, layout, { "general_food", "general_camp", "general_sleeping_bag", "general_talents", "general_legacy" })
 
     Header(layout, L["Tracking"])
     AddRules(category, layout, { "general_tracking" })
