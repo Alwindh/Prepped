@@ -439,6 +439,53 @@ function API.ListPlayerBuffs()
 end
 
 ------------------------------------------------------------------------
+-- Minimap tracking (Find Herbs, Find Minerals, Sense Undead, ...)
+------------------------------------------------------------------------
+-- Tracking isn't a buff: the minimap's tracking list says which is on. Clients
+-- with C_Minimap list every tracking type (also town services such as Banker,
+-- which aren't spells and don't count); older ones only have the texture of
+-- the one that's on. Returns one of:
+--   "active", name, spellID   (name and spellID may be nil)
+--   "none"                    no tracking spell is on
+--   "unknown"                 this client doesn't say (or hides it right now)
+local function ReadTrackingInfo(index)
+    local ok, info, texture, active = pcall(C_Minimap.GetTrackingInfo, index)
+    if not ok or info == nil then return nil end
+    if type(info) == "table" then
+        if canaccesstable and not canaccesstable(info) then return "secret" end
+        -- type "spell" for tracking spells; town services are "other"
+        local isSpell = info.spellID ~= nil or info.type == nil or info.type == "spell"
+        return info.active, isSpell, info.name, info.spellID
+    end
+    return active, texture ~= nil, info, nil -- name, texture, active, ...
+end
+
+function API.GetTrackingState()
+    if C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo then
+        local ok, count = pcall(C_Minimap.GetNumTrackingTypes)
+        if ok and type(count) == "number" and not IsSecret(count) then
+            for index = 1, count do
+                local active, isSpell, name, spellID = ReadTrackingInfo(index)
+                if active == "secret" or IsSecret(active) then return "unknown" end
+                if active == true and isSpell then
+                    if IsSecret(name) then name = nil end
+                    if IsSecret(spellID) then spellID = nil end
+                    return "active", name, spellID
+                end
+            end
+            return "none"
+        end
+    end
+    if GetTrackingTexture then
+        local ok, texture = pcall(GetTrackingTexture)
+        if not ok or IsSecret(texture) then return "unknown" end
+        if texture ~= nil then return "active" end
+        return "none"
+    end
+    return "unknown"
+end
+
+------------------------------------------------------------------------
 -- Weapon enchants
 ------------------------------------------------------------------------
 -- In Forever, poisons, shaman imbues and warlock stones are "Imbue" enchants;

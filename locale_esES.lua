@@ -369,4 +369,8 @@ ns.AddTranslations("esES", {
     ["The Seal warning is off, or you don't know a Seal yet."] = "El aviso de Sello está desactivado o aún no conoces ningún Sello.",
     ["This client can't draw buffs for add-ons, so there's no Seal warning."] = "Este cliente no puede mostrar beneficios para los add-ons, así que no hay aviso de Sello.",
     ["show the Seal warning for 20 seconds"] = "mostrar el aviso de Sello durante 20 segundos",
+    -- Tracking
+    ["Tracking"] = "Rastreo",
+    ["Missing Tracking"] = "Falta el rastreo",
+    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Fuera de combate y sin descansar, te recuerda activar un rastreo cuando conoces alguno (hierbas, minerales, tesoros, no-muertos, demonios, o humanoides en forma felina) y no hay ninguno activo. Los rastreos de cazador no cuentan. Al hacer clic se activa el último que usaste.",
 })

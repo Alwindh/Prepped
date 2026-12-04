@@ -369,4 +369,8 @@ ns.AddTranslations("deDE", {
     ["The Seal warning is off, or you don't know a Seal yet."] = "Die Siegel-Warnung ist aus, oder du kennst noch kein Siegel.",
     ["This client can't draw buffs for add-ons, so there's no Seal warning."] = "Dieser Client kann keine Buffs für Add-ons zeichnen, daher gibt es keine Siegel-Warnung.",
     ["show the Seal warning for 20 seconds"] = "die Siegel-Warnung 20 Sekunden lang zeigen",
+    -- Tracking
+    ["Tracking"] = "Aufspüren",
+    ["Missing Tracking"] = "Fehlende Aufspürung",
+    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Erinnert dich außerhalb des Kampfes und unterwegs daran, eine Aufspürung einzuschalten, wenn du eine kennst (Kräuter, Mineralien, Schätze, Untote, Dämonen oder Humanoide in Katzengestalt) und keine aktiv ist. Aufspürungen von Jägern zählen nicht. Ein Klick schaltet die zuletzt benutzte ein.",
 })

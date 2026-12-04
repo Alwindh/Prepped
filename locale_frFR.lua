@@ -369,4 +369,8 @@ ns.AddTranslations("frFR", {
     ["The Seal warning is off, or you don't know a Seal yet."] = "L'alerte de Sceau est désactivée, ou vous ne connaissez encore aucun Sceau.",
     ["This client can't draw buffs for add-ons, so there's no Seal warning."] = "Ce client ne peut pas afficher les améliorations pour les add-ons, il n'y a donc pas d'alerte de Sceau.",
     ["show the Seal warning for 20 seconds"] = "afficher l'alerte de Sceau pendant 20 secondes",
+    -- Tracking
+    ["Tracking"] = "Pistage",
+    ["Missing Tracking"] = "Pistage manquant",
+    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Hors combat et hors repos, vous rappelle d'activer un pistage quand vous en connaissez un (herbes, minerais, trésors, morts-vivants, démons, ou humanoïdes en forme de félin) et qu'aucun n'est actif. Les pistages de chasseur ne comptent pas. Un clic active celui que vous avez utilisé en dernier.",
 })

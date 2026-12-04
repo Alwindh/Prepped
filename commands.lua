@@ -124,6 +124,10 @@ function Prepped:PrintDebugReport()
         DebugLine("Unspent Legacy points: unavailable")
     end
     DebugLine("Spells seen working without their reagent: %s", ListOrNone(API.GetReagentFreeSpells()))
+    local trackingState, trackingName, trackingSpellID = API.GetTrackingState()
+    DebugLine("Tracking: %s%s (API: %s)", trackingState,
+        trackingState == "active" and format(" %s %s", tostring(trackingName), tostring(trackingSpellID)) or "",
+        (C_Minimap and C_Minimap.GetTrackingInfo) and "C_Minimap" or (GetTrackingTexture and "GetTrackingTexture" or "none"))
 
     for _, family in ipairs(API.GetAuraFamiliesForClass(classToken)) do
         if #family.knownIDs > 0 then

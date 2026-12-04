@@ -1009,6 +1009,7 @@ local handlers = {
     PET_BAR_UPDATE = false,        -- pet autocast toggled
     UNIT_INVENTORY_CHANGED = false, -- weapon poisons/imbues, ammo
     UNIT_HAPPINESS = false,
+    MINIMAP_UPDATE_TRACKING = false, -- tracking turned on or off
 }
 
 -- Unit events only for the units we care about (avoids firing for every nameplate/raid member).

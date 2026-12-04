@@ -6,7 +6,7 @@
 ## Notes-esES: Recordatorios sencillos para las tareas (componentes, beneficios, reparaciones)
 ## Notes-esMX: Recordatorios sencillos para las tareas (componentes, beneficios, reparaciones)
 ## Author: Excessive
-## Version: 3.2.0
+## Version: 3.3.0
 ## IconTexture: Interface\Icons\INV_Misc_Bag_08
 ## Category: Reminders
 ## AddonCompartmentFunc: Prepped_OpenOptions
