@@ -123,8 +123,34 @@ function Prepped:PrintDebugReport()
         DebugLine("Unspent Legacy points: unavailable")
     end
     DebugLine("Spells seen working without their reagent: %s", ListOrNone(API.GetReagentFreeSpells()))
+    local targetBars = {}
     for _, warning in ipairs(ns.CombatWarnings) do
-        if warning.class == classToken then DebugLine("%s: %s", warning.debugLabel, warning:Describe()) end
+        if warning.class == classToken then
+            DebugLine("%s: %s", warning.debugLabel, warning:Describe())
+            if warning.unit == "target" then targetBars[#targetBars + 1] = warning end
+        end
+    end
+    if #targetBars > 0 then
+        -- Which debuffs on your target the bars count: cast one on a target out
+        -- of combat to see whether its spell ID is listed (e.g. Judgement on Forever).
+        local debuffs = API.ListTargetDebuffs()
+        local parts = {}
+        for _, debuff in ipairs(debuffs or {}) do
+            local counts = {}
+            for _, warning in ipairs(targetBars) do
+                if warning.family.idSet[debuff.spellId] then counts[#counts + 1] = warning.debugLabel end
+            end
+            parts[#parts + 1] = format("%s %s (%s)", tostring(debuff.name), tostring(debuff.spellId),
+                #counts > 0 and ("counts for " .. table.concat(counts, ", ")) or "not listed")
+        end
+        DebugLine("Debuffs on your target: %s", debuffs and ListOrNone(parts) or "no target, or hidden right now")
+        for _, warning in ipairs(targetBars) do
+            local unknown = {}
+            for _, id in ipairs(warning.family.ids) do
+                if not C_Spell.GetSpellName(id) then unknown[#unknown + 1] = tostring(id) end
+            end
+            DebugLine("%s debuff IDs: %d listed, unknown to this client: %s", warning.debugLabel, #warning.family.ids, ListOrNone(unknown))
+        end
     end
     local trackingState, trackingName, trackingSpellID = API.GetTrackingState()
     DebugLine("Tracking: %s%s (API: %s)", trackingState,

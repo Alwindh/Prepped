@@ -40,7 +40,8 @@
 --   missingSpellIDs          { [spellID] = true } the client doesn't know
 --   breakSettings            the Settings API errors
 --   shift                    Shift is held down
---   target                   { dead, friendly }: what you have targeted (nil: nothing)
+--   target                   { dead, friendly, health, debuffs = { spellID, ... } }: what you have
+--                            targeted (nil: nothing)
 --   tracking                 spell ID of the tracking that's on (the minimap's tracking list
 --                            holds the learned tracking spells and the town services)
 --   trackingAPI              "texture": the client only has GetTrackingTexture; "none": neither
@@ -615,6 +616,10 @@ function Mock.BuildEnv(S)
         if u == "target" then return S.target ~= nil and S.target.dead == true end
         return S.dead == true
     end
+    env.UnitHealth = function(u)
+        if u == "target" and S.target then return S.target.health or (S.target.dead and 0 or 1000) end
+        return 1000
+    end
     env.UnitCanAttack = function(_, u) return u == "target" and S.target ~= nil and not S.target.friendly end
     env.UnitOnTaxi = function() return false end
     env.UnitAffectingCombat = function() return S.inCombat == true end
@@ -819,6 +824,14 @@ function Mock.BuildEnv(S)
     env.__auraScans = 0
     env.C_UnitAuras = {
         GetAuraDataByIndex = function(unit, i, filter)
+            if S.aurasSecret then
+                error("GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'prepped'")
+            end
+            if unit == "target" and filter == "HARMFUL" then
+                local id = S.target and S.target.debuffs and S.target.debuffs[i]
+                if id then return { name = SpellName(id) or ("Debuff " .. id), spellId = id, expirationTime = 0, duration = 0 } end
+                return nil
+            end
             assert(unit == "player" and filter == "HELPFUL")
             env.__auraScans = env.__auraScans + 1
             if S.aurasSecret then

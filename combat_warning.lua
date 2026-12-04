@@ -123,6 +123,26 @@ local function StyleLook(look, anchor, app, text, icon)
     look.icon:SetShown(showIcon and true or false)
 end
 
+-- A unit API's answer as a boolean; an error or a value hidden in combat
+-- counts as `fallback`.
+local function Ask(fallback, func, ...)
+    local ok, value = pcall(func, ...)
+    if not ok or API.IsSecret(value) then return fallback end
+    return value and true or false
+end
+
+-- Dead, or at 0 health (the debuffs can go a moment before it counts as dead).
+local function TargetIsDead()
+    if Ask(false, UnitIsDeadOrGhost, "target") then return true end
+    local ok, health = pcall(UnitHealth, "target")
+    return ok and not API.IsSecret(health) and type(health) == "number" and health <= 0
+end
+
+-- Target bars only mean something with a living enemy targeted.
+local function HasEnemyTarget()
+    return Ask(true, UnitExists, "target") and Ask(true, UnitCanAttack, "player", "target") and not TargetIsDead()
+end
+
 ------------------------------------------------------------------------
 -- Building (out of combat only)
 ------------------------------------------------------------------------
@@ -207,6 +227,11 @@ local function Build(self)
     local host = NewPlain(root)
     host:SetAllPoints(root)
     state.root, state.host = root, host
+    if self.unit == "target" then
+        root:SetScript("OnUpdate", function()
+            if state.watchTarget then self:SetAlpha(HasEnemyTarget() and 1 or 0) end
+        end)
+    end
 
     local err
     if self.lowOnly then
@@ -326,20 +351,6 @@ function CombatWarning:Wanted()
         and API.KnowsFamily(self.requires or self.family)
 end
 
--- A unit API's answer as a boolean; an error or a value hidden in combat
--- counts as `fallback`.
-local function Ask(fallback, func, ...)
-    local ok, value = pcall(func, ...)
-    if not ok or API.IsSecret(value) then return fallback end
-    return value and true or false
-end
-
--- Target bars only mean something with a living enemy targeted.
-local function HasEnemyTarget()
-    return Ask(true, UnitExists, "target") and Ask(true, UnitCanAttack, "player", "target")
-        and not Ask(false, UnitIsDeadOrGhost, "target")
-end
-
 function CombatWarning:SetAlpha(alpha)
     local state = self.state
     if state.alpha ~= alpha then
@@ -421,8 +432,12 @@ function CombatWarning:Update()
         if state.mover:IsShown() ~= moving then state.mover:SetShown(moving) end
     end
     local testing = state.testUntil and GetTime() < state.testUntil
-    local fighting = inCombat and (self.unit ~= "target" or HasEnemyTarget())
-    self:SetAlpha((wanted and (fighting or testing or ns.Display:IsUnlocked())) and 1 or 0)
+    local always = wanted and (testing or ns.Display:IsUnlocked())
+    local fighting = wanted and inCombat and not always
+    -- A target bar follows the target every frame: when a creature dies its
+    -- debuffs go at once, and "No X on your target" mustn't flash up.
+    state.watchTarget = self.unit == "target" and fighting or nil
+    self:SetAlpha((always or (fighting and (self.unit ~= "target" or HasEnemyTarget()))) and 1 or 0)
     if state.preview then
         local sample = wanted and not inCombat and (testing or ns.Display:IsUnlocked()) or false
         if state.preview.frame:IsShown() ~= sample then state.preview.frame:SetShown(sample) end

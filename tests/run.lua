@@ -1184,6 +1184,41 @@ CombatBarCase({ label = "judgement", class = "PALADIN", spells = { 20271 }, name
     ids = { 21183, 20355 }, threshold = 5, debugLabel = "Judgement warning", target = true,
     missingText = "No Judgement on your target", lowText = "Judgement running out on your target" })
 do
+    -- A creature dies: its debuffs go at once, so the target bar hides within a
+    -- frame, before the next reminder check (no event needed)
+    for _, case in ipairs({ { "dead", { dead = true } }, { "at 0 health", { health = 0 } } }) do
+        local S = { class = "HUNTER", spells = { 1130 }, time = NOW, auraContainers = true }
+        local env = Mock.BuildEnv(S)
+        LoadAddon(env)
+        env.Prepped:CheckReminders()
+        S.inCombat, S.target = true, {}
+        env.__fire("PLAYER_REGEN_DISABLED")
+        local root = env.PreppedHuntersMarkWarning
+        Check("hunter's mark warning: shown on a living enemy", root and root:GetAlpha() == 1)
+        S.target = case[2]
+        env.__tick(0.1)
+        Check("hunter's mark warning: hidden the frame the target is " .. case[1], root and root:GetAlpha() == 0, root and root:GetAlpha())
+    end
+end
+do
+    -- /prepped debug lists the debuffs on your target and which the bars count
+    local env = Mock.BuildEnv({ class = "PALADIN", spells = { 20271 }, time = NOW, target = { debuffs = { 20185, 777001 } } })
+    LoadAddon(env)
+    pcall(env.SlashCmdList.PREPPED, "debug")
+    Check("debug: debuffs on your target", DebugValue(env, "Debuffs on your target")
+        == "Judgement of Light 20185 (counts for Judgement warning), Debuff 777001 777001 (not listed)", DebugValue(env, "Debuffs on your target"))
+    Check("debug: Judgement debuff IDs", DebugValue(env, "Judgement warning debuff IDs") == "14 listed, unknown to this client: none",
+        DebugValue(env, "Judgement warning debuff IDs"))
+    local noTarget = Mock.BuildEnv({ class = "PALADIN", spells = { 20271 }, time = NOW })
+    LoadAddon(noTarget)
+    pcall(noTarget.SlashCmdList.PREPPED, "debug")
+    Check("debug: no target", DebugValue(noTarget, "Debuffs on your target") == "no target, or hidden right now", DebugValue(noTarget, "Debuffs on your target"))
+    local mage = Mock.BuildEnv({ class = "MAGE", spells = { 1459 }, time = NOW })
+    LoadAddon(mage)
+    pcall(mage.SlashCmdList.PREPPED, "debug")
+    Check("debug: no target debuff line without target bars", DebugValue(mage, "Debuffs on your target") == nil)
+end
+do
     -- A warrior with Battle Shout and Sunder Armor on: /prepped combattest shows both
     local env = Mock.BuildEnv({ class = "WARRIOR", spells = { 6673, 7386 }, time = NOW, auraContainers = true })
     LoadAddon(env)
