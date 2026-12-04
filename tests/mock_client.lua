@@ -40,6 +40,9 @@
 --   missingSpellIDs          { [spellID] = true } the client doesn't know
 --   breakSettings            the Settings API errors
 --   shift                    Shift is held down
+--   tracking                 spell ID of the tracking that's on (the minimap's tracking list
+--                            holds the learned tracking spells and the town services)
+--   trackingAPI              "texture": the client only has GetTrackingTexture; "none": neither
 
 local Mock = {
     IMBUE = 3,      -- Enum.ItemEnchantType.Imbue (poisons, shaman imbues, warlock stones)
@@ -70,6 +73,11 @@ def("Drink", 430, 431, 432, 1133, 1135, 1137)
 def("Food", 433, 434, 435, 1127, 1129, 1131)
 def("Well Fed", 1248406, 19705, 19706, 19708, 19709, 19710, 19711, 24799) -- 1248406: Forever's cooked food
 def("Camp Benefits", 1229741)
+-- Tracking
+def("Find Herbs", 2383); def("Find Minerals", 2580); def("Find Treasure", 2481)
+def("Sense Undead", 5502); def("Sense Demons", 5500); def("Track Humanoids", 5225)
+def("Track Beasts", 1494)
+local TRACKING_SPELLS = { 2383, 2580, 2481, 5502, 5500, 5225, 1494 }
 -- Hunter
 def("Tame Beast", 1515); def("Call Pet", 883); def("Revive Pet", 982); def("Feed Pet", 6991)
 def("Aspect of the Hawk", 13165, 14318, 14319, 14320, 14321, 14322, 25296)
@@ -101,7 +109,7 @@ def("Righteous Fury", 25780); def("Divine Intervention", 19752)
 def("Power Word: Fortitude", 1243, 1244, 1245, 2791, 10937, 10938); def("Prayer of Fortitude", 21562, 21564)
 def("Inner Fire", 588, 7128, 602, 1006, 10951, 10952); def("Prayer of Spirit", 27681); def("Prayer of Shadow Protection", 27683)
 -- Rogue
-def("Vanish", 1856, 1857); def("Poisons", 2842); def("Blind", 2094)
+def("Slice and Dice", 5171, 6774); def("Vanish", 1856, 1857); def("Poisons", 2842); def("Blind", 2094)
 -- Shaman
 def("Lightning Shield", 324, 325, 905, 945, 8134, 10431, 10432)
 def("Water Shield", 900001) -- new in Forever; its real spell ID isn't known yet
@@ -762,6 +770,24 @@ function Mock.BuildEnv(S)
         GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = #book } end,
         GetSpellBookItemInfo = function(slot, bank) assert(bank == 0); return book[slot] end,
     }
+    -- Minimap tracking: town services first (never on), then the learned tracking spells
+    local trackingList = { { name = "Banker", texture = 136453, active = false, type = "other", subType = 0 } }
+    for _, id in ipairs(TRACKING_SPELLS) do
+        if known[id] then trackingList[#trackingList + 1] = { name = SpellName(id), texture = "spellicon:" .. id, type = "spell", spellID = id } end
+    end
+    if S.trackingAPI == nil then
+        env.C_Minimap = {
+            GetNumTrackingTypes = function() return #trackingList end,
+            GetTrackingInfo = function(index)
+                local entry = trackingList[index]
+                if not entry then return nil end
+                return { name = entry.name, texture = entry.texture, type = entry.type, subType = entry.subType or -1,
+                    spellID = entry.spellID, active = entry.spellID ~= nil and entry.spellID == S.tracking }
+            end,
+        }
+    elseif S.trackingAPI == "texture" then
+        env.GetTrackingTexture = function() if S.tracking then return "spellicon:" .. S.tracking end end
+    end
     env.C_SkillInfo = {
         GetSkillLineInfoByID = function(id)
             local rank = S.skills and S.skills[id]

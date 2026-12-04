@@ -202,6 +202,9 @@ local function BuildGeneralPage(category, layout)
     Header(layout, L["Leveling"])
     AddRules(category, layout, { "general_food", "general_camp", "general_talents", "general_legacy" })
 
+    Header(layout, L["Tracking"])
+    AddRules(category, layout, { "general_tracking" })
+
     -- Anything on the General page not placed above
     AddRulesForGroup(category, layout, "General")
 

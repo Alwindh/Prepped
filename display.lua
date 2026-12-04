@@ -187,7 +187,7 @@ end
 
 function Display:ResetPosition()
     Prepped:GetAppearance().position = nil
-    if ns.SealWarning then ns.SealWarning:ResetPosition() end
+    if ns.CombatWarning then ns.CombatWarning.ResetAllPositions() end
     self:ApplyPosition()
     self:Refresh()
 end
@@ -269,7 +269,7 @@ function Display:SetUnlocked(unlocked)
         mover:Hide()
     end
     self:Refresh()
-    if ns.SealWarning then pcall(ns.SealWarning.Update, ns.SealWarning) end
+    if ns.CombatWarning then pcall(ns.CombatWarning.UpdateAll) end
     return unlocked
 end
 

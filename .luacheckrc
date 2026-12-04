@@ -24,7 +24,7 @@ globals = {
 -- What Prepped reads from the game: WoW Forever API, Blizzard UI and constants
 read_globals = {
     -- API namespaces
-    "C_AddOns", "C_ChatInfo", "C_ClassTalents", "C_Container", "C_EventUtils", "C_Item", "C_PetInfo",
+    "C_AddOns", "C_ChatInfo", "C_ClassTalents", "C_Container", "C_EventUtils", "C_Item", "C_Minimap", "C_PetInfo",
     "C_Secrets", "C_SkillInfo", "C_SpecializationInfo", "C_Spell", "C_SpellBook", "C_StringUtil", "C_TooltipInfo",
     "C_Traits", "C_UnitAuras",
     -- Functions
@@ -32,7 +32,7 @@ read_globals = {
     "GetBuildInfo", "GetInventoryItemCount", "GetInventoryItemDurability", "GetInventoryItemID",
     "GetInventoryItemTexture", "GetLocale", "GetMaxLevelForPlayerExpansion", "GetMaxPlayerLevel",
     "GetNumGroupMembers", "GetPetActionInfo", "GetRealmName", "GetServerTime", "GetShapeshiftFormID",
-    "GetTime", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid", "IsMounted", "IsResting",
+    "GetTime", "GetTrackingTexture", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid", "IsMounted", "IsResting",
     "IsShiftKeyDown", "IsUsableSpell", "IsXPUserDisabled", "PlaySound", "StaticPopup_Show", "time",
     "ToggleTalentFrame", "UnitAffectingCombat", "UnitCharacterPoints", "UnitClass", "UnitExists",
     "UnitIsDead", "UnitIsDeadOrGhost", "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPowerMax",

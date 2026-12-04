@@ -7,7 +7,7 @@
 ### At a glance
 - **Reagents and supplies**: water, food, ammo, bandages, Soul Shards, candles, Rebirth seeds, Symbols, Runes, Ankhs, poisons, sharpening stones and weapon oils, bag space and more, for the spells you actually know. With Forever's Reagent Economy perk (or any spell that turns out to work without its reagent), those reagents are hidden automatically.
 - **Your own buffs**: Mark of the Wild, Fortitude, Inner Fire, Arcane Intellect, armors, Aspects, Auras, Blessings and shields, when they're missing or about to run out.
-- **Things you leave behind**: your Hearthstone or totems in the bank, no Healthstone or Soulstone, no pet or demon out, no poison, imbue, sharpening stone or oil on your weapon.
+- **Things you leave behind**: tracking that's off (herbs, minerals, treasure, ...), your Hearthstone or totems in the bank, no Healthstone or Soulstone, no pet or demon out, no poison, imbue, sharpening stone or oil on your weapon.
 - **Gear**: repairs in town, and a warning anywhere when an item is about to break.
 - **Groups**: your supply reminders on screen when you join a group, during a ready check and at any vendor; one line in party chat about what you're low on; warnings when your pet's taunt is on autocast or Righteous Fury is on while you're not tanking.
 - **Leveling in Forever**: keep your food buff (Well Fed, +5% kill XP) and Camp Benefits up; spend your talent and Legacy points.
@@ -23,7 +23,7 @@ Reminders stay out of your way: supply reminders show up in cities, inns and at 
 - **Icons**: each reminder shows the spell or item it's about (**Show Icons** in Appearance).
 - **Click to fix** (out of combat): left-click casts or uses what the reminder asks for. Buffs with several choices (Auras, Aspects, Blessings, mage armors, shields, demons) use the one you had up or summoned last; Ice Armor takes over from Frost Armor once you learn it. The tooltip says what a click does before you click. Only a reminder's text and icon catch clicks, so the world behind the rest of the bar stays clickable. **Clickable Reminders** in Appearance turns this off. You can bind a key to the first reminder with a macro: `/click PreppedReminderButton1`.
 - **Right-click menu**: snooze a reminder for 15 minutes, an hour or until your next login, turn it off, or open its settings. Snoozes are kept across `/reload` and logouts.
-- **Move them**: `/prepped move`, **Move Reminders** in Appearance, or Blizzard's Edit Mode. Drag the sample reminders anywhere, nudge them with the arrow keys (Shift: 10 pixels), then right-click or press Escape. **Reset Position** puts them back (and the Paladin Seal warning). **Grow Upwards** stacks new reminders above the first one.
+- **Move them**: `/prepped move`, **Move Reminders** in Appearance, or Blizzard's Edit Mode. Drag the sample reminders anywhere, nudge them with the arrow keys (Shift: 10 pixels), then right-click or press Escape. **Reset Position** puts them back (and the in-combat bars for Seals, Battle Shout and Slice and Dice). **Grow Upwards** stacks new reminders above the first one.
 - **Live preview**: changing the font, colors or width shows sample reminders for a few seconds, above the options window.
 - **Combat-safe**: in combat the bars keep updating, but nothing is clickable and nothing moves, so Prepped never gets in the way of Blizzard's combat restrictions.
 
@@ -33,7 +33,7 @@ Reminders stay out of your way: supply reminders show up in cities, inns and at 
 
 Prepped's options live in the game's own settings: **Options → AddOns → Prepped**. Open them with `/prepped`, from the AddOns menu on the minimap (its tooltip shows how many reminders are on screen), or from a reminder's right-click menu.
 
-- **Prepped** (main page): master toggle, account-wide vs. per-character settings, welcome message, sound for new reminders; **Supplies** (water, food, bandages, repairs, gear about to break, bag space, Hearthstone); **Weapon Enchants** (sharpening stones, weightstones and oils); **Groups and Vendors**; **Leveling**; and **Reset All Settings**.
+- **Prepped** (main page): master toggle, account-wide vs. per-character settings, welcome message, sound for new reminders; **Supplies** (water, food, bandages, repairs, gear about to break, bag space, Hearthstone); **Weapon Enchants** (sharpening stones, weightstones and oils); **Groups and Vendors**; **Leveling**; **Tracking**; and **Reset All Settings**.
 - **Appearance**: move reminders, reset position, grow upwards, show icons, clickable reminders, font size, minimum width, text color, background color and opacity.
 - **One page per class** (Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock, Warrior): every reminder can be switched on or off. Stock reminders have a slider for the amount to warn at; buff reminders have an extra **Warn when expiring** option with a time slider.
 
@@ -43,7 +43,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - `/prepped`: options
 - `/prepped move` (or `unlock` / `lock`): move the reminders
 - `/prepped snooze [minutes]`: hide the reminders on screen for a while (default 30 minutes); `/prepped unsnooze` brings them back
-- `/prepped sealtest` (Paladins): show the Seal warning for 20 seconds
+- `/prepped combattest` (Paladins, Warriors, Rogues): show your in-combat bar (Seal, Battle Shout or Slice and Dice) for 20 seconds
 - `/prepped debug`: what Prepped sees, for bug reports
 - `/prepped help`: this list
 
@@ -58,6 +58,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Low on Bandages**: While resting, once you know First Aid, warns when you have fewer bandages than your setting (default: 10).
 - **Repair Reminder**: While resting, warns when your gear's average durability is below your setting (default 70%), or when a single item is below the **Repair When One Item Is Below** setting (default 25%), so one worn-out weapon isn't hidden by the average.
 - **Gear About to Break**: Anywhere, even in combat, warns when an equipped item is at 10% durability or lower (adjustable), or broken: broken gear gives no stats until it's repaired. Shows the item's name and icon.
+- **Missing Tracking**: Out of combat and not resting, warns when you know a tracking ability but no tracking is on, for example after dying: **Find Herbs**, **Find Minerals**, **Find Treasure** (Dwarves), **Sense Undead** (Paladins), **Sense Demons** (Warlocks) and **Track Humanoids** (Druids, in Cat Form). Hunter tracking doesn't trigger it, but counts as tracking being on. Click it to turn on the tracking you used last.
 - **Low Bag Space**: While resting, warns when you have fewer free bag slots than your setting (default: 4), so you can sell or bank before heading out. Quivers, ammo pouches, soul bags and the reagent bag don't count.
 - **Missing Hearthstone**: Out of combat, warns when your Hearthstone isn't in your bags, for example after leaving it in the bank.
 - **Missing Weapon Enchant**: When you're not resting (and not mounted), reminds you to keep a sharpening stone, weightstone or weapon oil on your weapon, on both weapons when dual wielding, and says which hand. Only while you carry one that fits: sharpening stones go on swords, axes, daggers and polearms, weightstones on maces, staves and fist weapons, oils and Elemental or Consecrated Sharpening Stones on any melee weapon. Stones only count for classes that fight in melee (not mages, priests or warlocks), oils only for mana users, and nothing counts before you're high enough level to use it. Poisons, shaman imbues and warlock stones don't count: in Forever a stone or oil sits next to them. Optional early warning before it runs out (default: 60 seconds). Click it to apply one from your bags: the one you applied last if you still have it (so a healer keeps getting mana oil), else the best one you carry.
@@ -108,7 +109,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Missing Blessing**: Reminds you to keep a Blessing (Might, Wisdom or Kings, or a Greater Blessing) on yourself while adventuring. Click it to cast the Blessing you had up last on yourself.
 - **Missing Righteous Fury**: Alerts you to activate Righteous Fury if you are in a group, have a shield equipped, and are Protection spec.
 - **Righteous Fury While Not Tanking**: In a dungeon or raid group, warns when Righteous Fury is on while your talents aren't Protection, so you don't take threat from the tank. Click it to turn Righteous Fury off.
-- **Seal Warning in Combat**: In combat, a bar of its own shows **Missing Seal** while you have no Seal up and, optionally, **Seal running out** in its last seconds (adjustable, 1–10 seconds, default 5). Forever doesn't let add-ons read buffs in combat, so the game itself draws this bar from your Seals (Blizzard's aura container, the way ForeverAuras/EverAuras do it); it isn't clickable and makes no sound. Move it with `/prepped move` (it shows with the other reminders); `/prepped sealtest` shows it out of combat for 20 seconds.
+- **Seal Warning in Combat**: In combat, a bar of its own shows **Missing Seal** while you have no Seal up and, optionally, **Seal running out** in its last seconds (adjustable, 1–10 seconds, default 5). Forever doesn't let add-ons read buffs in combat, so the game itself draws this bar from your Seals (Blizzard's aura container, the way ForeverAuras/EverAuras do it); it isn't clickable and makes no sound. Move it with `/prepped move` (it shows with the other reminders); `/prepped combattest` shows it out of combat for 20 seconds.
 - **Reagent Tracking**: Monitors your stock of **Symbol of Kings** and **Symbol of Divinity** while resting.
 - **"Warn when expiring"**: Optional early warnings for Blessings and Righteous Fury.
 
@@ -127,6 +128,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Low Blinding Powder**: Reminds you to make or buy Blinding Powder while **resting** if you know *Blind* (default: 5).
 - **Low Poison Stock**: Warns you while **resting** if your total poison count is low (default: 20, checks all poison types).
 - **"Warn when expiring"**: Optional early warning for weapon poisons (default: 60 seconds).
+- **Slice and Dice Warning in Combat**: In combat, a bar of its own shows **Slice and Dice running out** in its last seconds (adjustable, 1–10 seconds, default 3). There's no "missing" warning, since Slice and Dice isn't up yet early in most fights. Drawn by the game like the Paladin Seal warning, so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows a sample for 20 seconds.
 - *Thrown weapons with durability never run out in Forever, so they don't trigger ammo reminders.*
 
 ### Shaman
@@ -153,6 +155,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **No Ammo/Thrown Equipped**: Alerts you if you have a ranged weapon equipped but no ammo or thrown weapon charges.
 - **Critical Ammo**: A "red alert" for when your ranged supplies are nearly empty.
 - **Low Ammo**: A convenience reminder to stock up while resting.
+- **Battle Shout Warning in Combat**: In combat, a bar of its own shows **Missing Battle Shout** while no Battle Shout is on you (another warrior's counts too) and, optionally, **Battle Shout running out** in its last seconds (adjustable, 1–10 seconds, default 5). Drawn by the game like the Paladin Seal warning, so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - *Thrown weapons with durability never run out in Forever, so they don't trigger ammo reminders.*
 
 ---
@@ -170,14 +173,14 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 
 ## WoW Forever Notes
 
-- **Buffs during combat**: Forever doesn't let add-ons read your buffs during combat, even in open-world fights. Buff reminders therefore work out of combat, and Prepped stays quiet in combat instead of guessing. The Paladin Seal warning is the exception: the game draws it (see above). For other in-combat alerts (Battle Shout or any other buff that drops mid-fight), add the buff to Blizzard's **Cooldown Manager** and give it an "On Aura Removed" alert.
+- **Buffs during combat**: Forever doesn't let add-ons read your buffs during combat, even in open-world fights. Buff reminders therefore work out of combat, and Prepped stays quiet in combat instead of guessing. The in-combat bars for Paladin Seals, Battle Shout and Slice and Dice are the exception: the game draws them (see above). For other in-combat alerts, add the buff to Blizzard's **Cooldown Manager** and give it an "On Aura Removed" alert.
 - **Clicking**: Forever, like Blizzard's retail client, doesn't let add-ons change clickable buttons during combat. Prepped's click buttons are put away when combat starts and come back afterwards.
 - **Reagent Economy perk**: If you have this Legacy perk, Prepped detects it and hides the reminders for vendor reagents (Arcane Powder, Runes, Ankhs, Symbols, Flash Powder, candles, Rebirth seeds, Wild Berries/Thornroot, …). Soul Shards and Blinding Powder aren't sold by vendors, so those reminders stay.
 - **Other perks and talents**: when you run out of a reagent and the game still lets you cast the spell that uses it, Prepped stops reminding you about that reagent (until your talents or Legacy perks change). This covers perks Prepped doesn't know about yet; `/prepped debug` lists your Legacy perks so they can be added.
 - **Food that gives a food buff**: which food makes you Well Fed is only written in its tooltip, so Prepped reads the tooltips of the food and drink in your bags and looks for the buff's name, in your client's language. Plain food and water don't count. If the tooltips on your client don't name the buff, any food in your bags counts instead. `/prepped debug` lists the food and drink it found and which of it counts.
 - **Any client language**: Spells are recognised by their spell ID, so Prepped works on every client, and its own texts are translated into German, French and Spanish (other languages show English). Spell and item names in reminders come from your client. Teleports and portals to places Prepped has no spell ID for are recognised by how their name starts ("Teleport: ") in your language. The exception is Water Shield, until its Forever spell ID is known.
 - **Spec detection** (Protection Paladin, Enhancement Shaman, Righteous Fury while not tanking) uses the points spent in each talent tree.
-- **`/prepped debug`** prints what Prepped sees: talent trees, weapon enchants, the sharpening stones, weightstones and oils in your bags (which weapon each fits, or why it doesn't count) and the one you applied last, ranged weapon, durability, Reagent Economy, your Legacy perks (with spell IDs), your unspent Legacy points per tree, spells seen working without their reagent, the buffs on you with their spell IDs, your pet's abilities and autocast (hunters, warlocks), the food and drink in your bags (and which of it gives a food buff), which of your buffs Blizzard hides in combat (including Paladin Seals), whether Judgement can be cast (Paladins), your druid form, any spell IDs your client doesn't know, spells Prepped only recognises by name (their IDs can then be added), the line it would post when you join a group, snoozed reminders, where the reminders are and how they're set up, and how many checks Prepped has run (with timings).
+- **`/prepped debug`** prints what Prepped sees: talent trees, weapon enchants, the sharpening stones, weightstones and oils in your bags (which weapon each fits, or why it doesn't count) and the one you applied last, ranged weapon, durability, Reagent Economy, your Legacy perks (with spell IDs), your unspent Legacy points per tree, spells seen working without their reagent, the buffs on you with their spell IDs, your pet's abilities and autocast (hunters, warlocks), the food and drink in your bags (and which of it gives a food buff), which of your buffs Blizzard hides in combat (including Paladin Seals), whether Judgement can be cast (Paladins), which tracking is on, your druid form, any spell IDs your client doesn't know, spells Prepped only recognises by name (their IDs can then be added), the line it would post when you join a group, snoozed reminders, where the reminders are and how they're set up, and how many checks Prepped has run (with timings).
 
 ---
 

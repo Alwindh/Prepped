@@ -1,6 +1,7 @@
 -- reminders_general.lua
 -- Reminders for every class: water, food and bandages, the Hearthstone, the
--- food buff and Camp Benefits while leveling, unspent talent and Legacy points.
+-- food buff and Camp Benefits while leveling, unspent talent and Legacy points,
+-- tracking that's off.
 
 local _, ns = ...
 local API, L, Action = ns.API, ns.L, ns.Action
@@ -19,6 +20,34 @@ local FIRST_AID_SKILL_LINE = 129
 local LEVELING_BUFF_MIN_LEVEL = 10 -- new characters are left alone
 local WATER_ICON, FOOD_ICON, BANDAGE_ICON = 159, 4536, 1251 -- items whose icons stand for them
 local LEGACY_ICON = "Interface\\Icons\\INV_Misc_Book_09"
+
+-- Tracking spells other than a Hunter's, in the order a click picks them when
+-- you haven't used one yet. Druids track humanoids only in Cat Form.
+local FIND_HERBS, FIND_MINERALS, FIND_TREASURE = 2383, 2580, 2481
+local SENSE_UNDEAD, SENSE_DEMONS, TRACK_HUMANOIDS = 5502, 5500, 5225
+local TRACKING_ORDER = { FIND_HERBS, FIND_MINERALS, FIND_TREASURE, SENSE_UNDEAD, SENSE_DEMONS, TRACK_HUMANOIDS }
+local TRACKING = API.SpellFamily("Tracking", TRACKING_ORDER)
+local CAT_FORM = 1
+
+-- The tracking spells you know and can turn on right now.
+local function TrackingChoices()
+    local choices = {}
+    for _, spellID in ipairs(TRACKING_ORDER) do
+        if API.KnowsSpell(spellID) and (spellID ~= TRACK_HUMANOIDS or GetShapeshiftFormID() == CAT_FORM) then
+            choices[#choices + 1] = spellID
+        end
+    end
+    return choices
+end
+
+-- The one you used last if you can, else the first you know.
+local function ChooseTracking(choices)
+    local remembered = Prepped:GetRememberedSpell("general_tracking")
+    for _, spellID in ipairs(choices) do
+        if spellID == remembered then return spellID end
+    end
+    return choices[1]
+end
 
 -- Water and food: items whose use effect is the "Drink" / "Food" spell (any
 -- client language), counted once per change of the bags.
@@ -153,6 +182,31 @@ Prepped:RegisterModule({
                 if not unspent or unspent <= 0 then return nil end
                 if unspent == 1 then return L["Spend 1 Legacy point"] end
                 return format(L["Spend %d Legacy points"], unspent)
+            end,
+        },
+        {
+            -- Hunter tracking doesn't count as a reason to remind (it does count as
+            -- tracking being on). Only one tracking can be on at a time.
+            id = "general_tracking", label = L["Missing Tracking"],
+            description = L["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."],
+            adventuring = true, outOfCombat = true,
+            rememberCasts = TRACKING,
+            check = function(rule)
+                local choices = TrackingChoices()
+                if #choices == 0 then return nil end
+                local state, _, activeSpellID = API.GetTrackingState()
+                if state == "active" then
+                    if activeSpellID and TRACKING.idSet[activeSpellID] then Prepped:RememberSpell(rule, activeSpellID) end
+                    return nil
+                end
+                if state ~= "none" then return nil end
+                local spellID = ChooseTracking(choices)
+                return format(L["Missing %s"], C_Spell.GetSpellName(spellID) or "?"), nil, API.GetSpellIcon(spellID)
+            end,
+            action = function()
+                local choices = TrackingChoices()
+                if #choices == 0 then return nil end
+                return Action.Cast(ChooseTracking(choices))
             end,
         },
     },
