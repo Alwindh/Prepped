@@ -128,7 +128,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Low Blinding Powder**: Reminds you to make or buy Blinding Powder while **resting** if you know *Blind* (default: 5).
 - **Low Poison Stock**: Warns you while **resting** if your total poison count is low (default: 20, checks all poison types).
 - **"Warn when expiring"**: Optional early warning for weapon poisons (default: 60 seconds).
-- **Slice and Dice Warning in Combat**: In combat, a bar of its own shows **Missing Slice and Dice** while it isn't up and, optionally, **Slice and Dice running out** in its last seconds (adjustable, 1–10 seconds, default 3). Drawn by the game like the Paladin Seal warning, so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
+- **Slice and Dice Warning in Combat**: In combat, a bar of its own shows **Slice and Dice running out** in its last seconds (adjustable, 1–10 seconds, default 3). There's no "missing" warning, since Slice and Dice isn't up yet early in most fights. Drawn by the game like the Paladin Seal warning, so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows a sample for 20 seconds.
 - *Thrown weapons with durability never run out in Forever, so they don't trigger ammo reminders.*
 
 ### Shaman

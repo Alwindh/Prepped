@@ -1062,17 +1062,24 @@ local function CombatBarCase(bar)
     local missing, low = BarParts(env, name)
     local root = env["Prepped" .. name .. "Warning"]
     local warning = BarWarning(env, name)
-    Check(tag .. "built", missing ~= nil and low ~= nil and root ~= nil and warning ~= nil)
-    if missing and low and root and warning then
-        local group = missing.groups["Prepped" .. name .. "Missing"]
-        Check(tag .. "missing part watches the buff", group.filter == "HELPFUL" and missing.unit == "player"
-            and group.options.candidateFilters.includeSpellIDs[bar.ids[1]] == true and group.options.candidateFilters.includeSpellIDs[bar.ids[2]] == true
-            and group.options.maxFrameCount == 1)
-        Check(tag .. "missing group is one bar wide (+1 px)", group.options.layout.elementWidth == 401, group.options.layout.elementWidth)
+    Check(tag .. "built", (missing ~= nil) == (not bar.lowOnly) and low ~= nil and root ~= nil and warning ~= nil)
+    if low and root and warning then
+        if missing then
+            local group = missing.groups["Prepped" .. name .. "Missing"]
+            Check(tag .. "missing part watches the buff", group.filter == "HELPFUL" and missing.unit == "player"
+                and group.options.candidateFilters.includeSpellIDs[bar.ids[1]] == true and group.options.candidateFilters.includeSpellIDs[bar.ids[2]] == true
+                and group.options.maxFrameCount == 1)
+            Check(tag .. "missing group is one bar wide (+1 px)", group.options.layout.elementWidth == 401, group.options.layout.elementWidth)
+            Check(tag .. "missing text", warning.state.missing.look.text:GetText() == bar.missingText, warning.state.missing.look.text:GetText())
+        else
+            local slot = low.slots["Prepped" .. name .. "Low"]
+            Check(tag .. "running-out part watches the buff", slot.filter == "HELPFUL" and low.unit == "player"
+                and slot.options.candidateFilters.includeSpellIDs[bar.ids[1]] == true and slot.options.candidateFilters.includeSpellIDs[bar.ids[2]] == true)
+            Check(tag .. "no missing part", warning.state.missing == nil and warning.state.preview ~= nil)
+            Check(tag .. "sample text", warning.state.preview.look.text:GetText() == bar.lowText, warning.state.preview.look.text:GetText())
+        end
         Check(tag .. "running-out gate at the default", Threshold(low, name) == bar.threshold, Threshold(low, name))
-        Check(tag .. "texts", missing.groups and warning.state.missing.look.text:GetText() == bar.missingText
-            and warning.state.low.look.text:GetText() == bar.lowText,
-            tostring(warning.state.missing.look.text:GetText()) .. " / " .. tostring(warning.state.low.look.text:GetText()))
+        Check(tag .. "running-out text", warning.state.low.look.text:GetText() == bar.lowText, warning.state.low.look.text:GetText())
         Check(tag .. "hidden out of combat", root:GetAlpha() == 0, root:GetAlpha())
 
         S.inCombat = true
@@ -1088,7 +1095,11 @@ local function CombatBarCase(bar)
         Check(tag .. "threshold follows the setting", Threshold(low, name) == 7, Threshold(low, name))
         P:SetLowEnabled(bar.ruleId, false)
         P:CheckReminders()
-        Check(tag .. "running-out part off", low.enabled["Prepped" .. name .. "Low"] == false)
+        if bar.lowOnly then
+            Check(tag .. "running-out part always on", low.enabled["Prepped" .. name .. "Low"] ~= false)
+        else
+            Check(tag .. "running-out part off", low.enabled["Prepped" .. name .. "Low"] == false)
+        end
         P:SetLowEnabled(bar.ruleId, true)
 
         env.__ns.Display:SetUnlocked(true)
@@ -1097,9 +1108,19 @@ local function CombatBarCase(bar)
         Check(tag .. "locked again", root:GetAlpha() == 0 and not warning.state.mover:IsShown())
 
         pcall(env.SlashCmdList.PREPPED, "combattest")
-        Check(tag .. "/prepped combattest shows it", root:GetAlpha() == 1, LastPrinted(env))
+        Check(tag .. "/prepped combattest shows it", root:GetAlpha() == 1
+            and (not bar.lowOnly or warning.state.preview.frame:IsShown()), LastPrinted(env))
+        if bar.lowOnly then
+            Check(tag .. "combattest names only the running-out text", LastPrinted(env):find(bar.lowText, 1, true) ~= nil
+                and LastPrinted(env):find("without it", 1, true) == nil, LastPrinted(env))
+            S.inCombat = true
+            env.__fire("PLAYER_REGEN_DISABLED")
+            Check(tag .. "no sample in combat", not warning.state.preview.frame:IsShown())
+            S.inCombat = false
+            env.__fire("PLAYER_REGEN_ENABLED")
+        end
         env.__tick(21)
-        Check(tag .. "test ends", root:GetAlpha() == 0, root:GetAlpha())
+        Check(tag .. "test ends", root:GetAlpha() == 0 and (not bar.lowOnly or not warning.state.preview.frame:IsShown()), root:GetAlpha())
 
         P:SetRuleEnabled(bar.ruleId, false)
         S.inCombat = true
@@ -1124,7 +1145,7 @@ CombatBarCase({ label = "seal", class = "PALADIN", spells = { 20154 }, name = "S
 CombatBarCase({ label = "battle shout", class = "WARRIOR", spells = { 6673 }, name = "BattleShout", ruleId = "warrior_battle_shout_combat",
     ids = { 6673, 25289 }, threshold = 5, debugLabel = "Battle Shout warning", missingText = "Missing Battle Shout", lowText = "Battle Shout running out" })
 CombatBarCase({ label = "slice and dice", class = "ROGUE", spells = { 5171 }, name = "SliceAndDice", ruleId = "rogue_slice_and_dice_combat",
-    ids = { 5171, 6774 }, threshold = 3, debugLabel = "Slice and Dice warning", missingText = "Missing Slice and Dice",
+    ids = { 5171, 6774 }, threshold = 3, debugLabel = "Slice and Dice warning", lowOnly = true,
     lowText = "Slice and Dice running out" })
 
 for _, case in ipairs({

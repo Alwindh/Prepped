@@ -220,7 +220,9 @@ SlashCmdList["PREPPED"] = function(msg)
         else
             local ok, why = warning:Test()
             local missingText, lowText = warning.texts()
-            Prepped:Print(ok and format(L["In-combat warning shown for 20 seconds: \"%s\" without it, \"%s\" in its last seconds."], missingText, lowText) or why)
+            local shown = warning.lowOnly and format(L["In-combat warning shown for 20 seconds: \"%s\" in its last seconds."], lowText)
+                or format(L["In-combat warning shown for 20 seconds: \"%s\" without it, \"%s\" in its last seconds."], missingText, lowText)
+            Prepped:Print(ok and shown or why)
         end
     elseif command == "help" then
         PrintHelp()

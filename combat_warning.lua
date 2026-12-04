@@ -204,12 +204,27 @@ local function Build(self)
     host:SetAllPoints(root)
     state.root, state.host = root, host
 
-    local missing, err = BuildMissing(self, host, width, height)
-    if not missing then self:Log(err); return false end
-    state.missing = missing
+    local err
+    if self.lowOnly then
+        -- No "missing" part: a sample bar stands in for it in /prepped move and the test.
+        local preview = NewPlain(host)
+        preview:SetAllPoints(host)
+        preview:Hide()
+        state.preview = { frame = preview, look = NewLook(preview) }
+    else
+        local missing
+        missing, err = BuildMissing(self, host, width, height)
+        if not missing then self:Log(err); return false end
+        state.missing = missing
+    end
     local low
     low, err = BuildLow(self, host, Prepped:GetRuleThreshold(self.ruleId))
-    if low then state.low = low else self:Log(err) end -- "Missing" works without it
+    if low then
+        state.low = low
+    else
+        self:Log(err) -- "Missing" works without it
+        if self.lowOnly then return false end
+    end
     return true
 end
 
@@ -320,10 +335,12 @@ local function Sync(self)
     local app = Prepped:GetAppearance()
     local width, height = BarSize(app)
     local missing, low = state.missing, state.low
-    if missing.width ~= width or missing.height ~= height then
+    if state.width ~= width or state.height ~= height then
         state.root:SetSize(width, height)
-        pcall(missing.container.SetAuraGroupLayout, missing.container, self.groupKey, { elementWidth = width + 1, elementHeight = height })
-        missing.width, missing.height = width, height
+        if missing then
+            pcall(missing.container.SetAuraGroupLayout, missing.container, self.groupKey, { elementWidth = width + 1, elementHeight = height })
+        end
+        state.width, state.height = width, height
     end
     local missingText, lowText = self.texts()
     local icon = FamilyIcon(self.family)
@@ -332,7 +349,8 @@ local function Sync(self)
         tostring(icon), bg.r, bg.g, bg.b, tostring(bg.a), fc.r, fc.g, fc.b, missingText, lowText)
     if state.style ~= style then
         state.style = style
-        StyleLook(missing.look, state.host, app, missingText, icon)
+        if missing then StyleLook(missing.look, state.host, app, missingText, icon) end
+        if state.preview then StyleLook(state.preview.look, state.host, app, lowText, icon) end
         if low and low.look then
             local ok, err = pcall(StyleLook, low.look, state.host, app, lowText, nil)
             if not ok then self:Log(err) end
@@ -347,7 +365,7 @@ local function Sync(self)
                 low.seconds = seconds
             end
         end
-        local lowOn = Prepped:IsLowEnabled(self.ruleId)
+        local lowOn = self.lowOnly or Prepped:IsLowEnabled(self.ruleId)
         if low.on ~= lowOn then
             pcall(low.container.SetAuraSlotEnabled, low.container, self.slotKey, lowOn)
             low.gate:SetShown(lowOn)
@@ -385,6 +403,10 @@ function CombatWarning:Update()
     end
     local testing = state.testUntil and GetTime() < state.testUntil
     self:SetAlpha((wanted and (inCombat or testing or ns.Display:IsUnlocked())) and 1 or 0)
+    if state.preview then
+        local sample = wanted and not inCombat and (testing or ns.Display:IsUnlocked()) or false
+        if state.preview.frame:IsShown() ~= sample then state.preview.frame:SetShown(sample) end
+    end
 end
 
 -- /prepped combattest: show the bar out of combat for a while.
@@ -411,7 +433,7 @@ function CombatWarning:Describe()
             state.lastError and (", error: " .. state.lastError) or "")
     end
     local low = state.low
-    return format("built, shown %s, low warning %s at %ss%s", tostring(state.alpha == 1),
+    return format("built%s, shown %s, low warning %s at %ss%s", self.lowOnly and " (running out only)" or "", tostring(state.alpha == 1),
         low and tostring(low.on) or "unavailable", low and tostring(low.seconds) or "-",
         state.lastError and (", last error: " .. state.lastError) or "")
 end
@@ -426,6 +448,7 @@ end
 --   positionKey      where its position is saved in the appearance settings
 --   defaultPosition  { x, y } from the screen's center
 --   texts()          -> "missing" text, "running out" text, label while moving it
+--   lowOnly          only "running out", no "missing" (its rule has a plain seconds slider)
 --   debugLabel       its line in /prepped debug ("Seal warning")
 --   notReadyText     why /prepped combattest shows nothing (rule off or buff not learned)
 -- }

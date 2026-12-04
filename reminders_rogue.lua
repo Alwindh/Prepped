@@ -22,6 +22,7 @@ ns.CombatWarning.New({
         return format(L["Missing %s"], name), format(L["%s running out"], name), format(L["%s warning (only in combat)"], name)
     end,
     debugLabel = "Slice and Dice warning",
+    lowOnly = true, -- it's often not up yet early in a fight
     notReadyText = L["The in-combat warning is off, or you don't know the spell yet."],
 })
 
@@ -147,9 +148,9 @@ Prepped:RegisterModule({
         },
         {
             -- No check: drawn by the game in combat (combat_warning.lua)
-            id = "rogue_slice_and_dice_combat", label = L["Slice and Dice Warning in Combat"], hasLowWarningToggle = true,
-            defaultThreshold = 3, range = { 1, 10, 1 },
-            description = L["In combat, shows a bar while Slice and Dice isn't up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
+            id = "rogue_slice_and_dice_combat", label = L["Slice and Dice Warning in Combat"],
+            defaultThreshold = 3, unit = "seconds", sliderLabel = L["Time left"], range = { 1, 10, 1 },
+            description = L["In combat, shows a bar when Slice and Dice is about to run out. Move it with /prepped move; /prepped combattest shows a sample for 20 seconds."],
         },
     },
 })
