@@ -109,7 +109,7 @@ def("Righteous Fury", 25780); def("Divine Intervention", 19752)
 def("Power Word: Fortitude", 1243, 1244, 1245, 2791, 10937, 10938); def("Prayer of Fortitude", 21562, 21564)
 def("Inner Fire", 588, 7128, 602, 1006, 10951, 10952); def("Prayer of Spirit", 27681); def("Prayer of Shadow Protection", 27683)
 -- Rogue
-def("Vanish", 1856, 1857); def("Poisons", 2842); def("Blind", 2094)
+def("Slice and Dice", 5171, 6774); def("Vanish", 1856, 1857); def("Poisons", 2842); def("Blind", 2094)
 -- Shaman
 def("Lightning Shield", 324, 325, 905, 945, 8134, 10431, 10432)
 def("Water Shield", 900001) -- new in Forever; its real spell ID isn't known yet

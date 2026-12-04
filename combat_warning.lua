@@ -1,84 +1,68 @@
--- seal_warning.lua
--- Paladin: "Missing Seal" and "Seal running out" in combat.
+-- combat_warning.lua
+-- In-combat buff bars: "Missing X" and "X running out" (Paladin Seals, Battle
+-- Shout, Slice and Dice). The class modules create them with CombatWarning.New.
 --
--- Forever hides buffs from add-ons in combat, so Prepped can't check a Seal the
+-- Forever hides buffs from add-ons in combat, so Prepped can't check these the
 -- way it checks other buffs. Blizzard_AuraContainer can still draw a buff in
 -- combat: the add-on hands it the spell IDs, and the game shows and sizes the
--- frames. Prepped never learns whether a Seal is up; the game's own geometry
+-- frames. Prepped never learns whether the buff is up; the game's own geometry
 -- decides what is visible (the approach EverAuras found, see its README):
 --
 --   Missing: an aura group of at most one invisible button. The game makes the
---   group's container 1 px wide while no Seal is up and bar width + 1 px while
---   one is. A clip hangs on the container's right edge, so it covers the whole
---   bar while the Seal is missing and nothing while it's up.
+--   group's container 1 px wide while no matching buff is up and bar width + 1 px
+--   while one is. A clip hangs on the container's right edge, so it covers the
+--   whole bar while the buff is missing and nothing while it's up.
 --
---   Running out: an aura slot shows the Seal on a bar, inside a clip. The slot's
+--   Running out: an aura slot shows the buff on a bar, inside a clip. The slot's
 --   duration text, which the game formats itself, is a wide row of W's below
 --   the threshold and a short number above it; the clip ends where that text
 --   ends, so it opens only in the last seconds.
 --
--- It's a bar of its own (moved in /prepped move), only shown in combat, never
+-- Each is a bar of its own (moved in /prepped move), only shown in combat, never
 -- clickable. Everything is built and changed out of combat.
 
 local _, ns = ...
 local API, L = ns.API, ns.L
 local Prepped = ns.Prepped
 
-local SealWarning = {}
-ns.SealWarning = SealWarning
+local CombatWarning = {}
+CombatWarning.__index = CombatWarning
+ns.CombatWarning = CombatWarning
+ns.CombatWarnings = {} -- every bar, in creation order
 
 local format, floor, max = string.format, math.floor, math.max
 
-local RULE_ID = "paladin_seal_combat"
-local GROUP_KEY, SLOT_KEY = "PreppedSealMissing", "PreppedSealLow"
-local DEFAULT_POSITION = { x = 0, y = 150 }
 local GATE_MARGIN = 300       -- the gate text hangs this far (plus 320 px) left of the bar
 local GATE_WIDE = string.rep("W", 60)
 local TEST_SECONDS = 20
+CombatWarning.TEST_SECONDS = TEST_SECONDS
 
-local SEAL_IDS = {
-    20154, 21084, -- Seal of Righteousness
-    20375,        -- Seal of Command
-    21082,        -- Seal of the Crusader
-    20164,        -- Seal of Justice
-    20165,        -- Seal of Light
-    20166,        -- Seal of Wisdom
-    20421, 20423, -- Seal of Fury (new in Forever)
-}
--- Listed in /prepped debug with their secrecy in combat.
-local SEALS = API.SpellFamily("Seals", SEAL_IDS, { class = "PALADIN", aura = true })
-
-local state = {}      -- built frames
-SealWarning.state = state
-
-local function Log(err)
-    state.lastError = tostring(err)
-end
+local clientCanDraw -- nil until checked
 
 -- Can this client draw auras for add-ons? (Loads Blizzard_AuraContainer.)
-function SealWarning:IsAvailable()
-    if state.available ~= nil then return state.available end
+local function ClientCanDraw()
+    if clientCanDraw ~= nil then return clientCanDraw end
     if not (C_AddOns and C_AddOns.IsAddOnLoaded and C_StringUtil and C_StringUtil.CreateNumericRuleFormatter) then
-        state.available = false
+        clientCanDraw = false
         return false
     end
     if not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") and C_AddOns.LoadAddOn then
         pcall(C_AddOns.LoadAddOn, "Blizzard_AuraContainer")
     end
     if not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") then
-        state.available = false
+        clientCanDraw = false
         return false
     end
     local ok, probe = pcall(CreateFrame, "AuraContainer", nil, UIParent, "CustomAuraContainerTemplate")
-    state.available = (ok and probe and type(probe.AddAuraGroup) == "function" and type(probe.AddAuraSlot) == "function"
+    clientCanDraw = (ok and probe and type(probe.AddAuraGroup) == "function" and type(probe.AddAuraSlot) == "function"
         and type(probe.SetUnit) == "function") and true or false
     if ok and probe then probe:Hide() end
-    return state.available
+    return clientCanDraw
 end
 
-local function CandidateFilters()
+local function CandidateFilters(family)
     local ids = {}
-    for _, id in ipairs(SEAL_IDS) do ids[id] = true end
+    for _, id in ipairs(family.ids) do ids[id] = true end
     return { includeSpellIDs = ids }
 end
 
@@ -94,9 +78,8 @@ local function GateFormatter(seconds)
     return formatter
 end
 
-local function SealIcon()
-    local spellID = API.BestKnownFamilySpell(SEALS) or SEAL_IDS[1]
-    return API.GetSpellIcon(spellID)
+local function FamilyIcon(family)
+    return API.GetSpellIcon(API.BestKnownFamilySpell(family) or family.ids[1])
 end
 
 ------------------------------------------------------------------------
@@ -144,12 +127,12 @@ local function NewPlain(parent)
 end
 
 -- The missing part: container + clip on its right edge.
-local function BuildMissing(host, width, height)
+local function BuildMissing(self, host, width, height)
     local container = CreateFrame("AuraContainer", nil, host, "CustomAuraContainerTemplate")
     container:SetPoint("TOPLEFT", host, "TOPLEFT") -- one point: the game sizes it
     container:SetFrameLevel(host:GetFrameLevel())
-    local ok, err = pcall(container.AddAuraGroup, container, GROUP_KEY, "HELPFUL", {
-        candidateFilters = CandidateFilters(),
+    local ok, err = pcall(container.AddAuraGroup, container, self.groupKey, "HELPFUL", {
+        candidateFilters = CandidateFilters(self.family),
         maxFrameCount = 1,
         layout = { elementWidth = width + 1, elementHeight = height },
         initializeFrame = function(button)
@@ -169,7 +152,7 @@ local function BuildMissing(host, width, height)
 end
 
 -- The running-out part: a clip (gate) around a container with one aura slot.
-local function BuildLow(host, seconds)
+local function BuildLow(self, host, seconds)
     local formatter = GateFormatter(seconds)
     if not formatter then return nil, "no formatter" end
     local gate = NewPlain(host)
@@ -180,8 +163,8 @@ local function BuildLow(host, seconds)
     container:SetPoint("TOPLEFT", host, "TOPLEFT")
     container:SetFrameLevel(gate:GetFrameLevel())
     local part = { gate = gate, container = container, seconds = seconds }
-    local ok, err = pcall(container.AddAuraSlot, container, SLOT_KEY, "HELPFUL", {
-        candidateFilters = CandidateFilters(),
+    local ok, err = pcall(container.AddAuraSlot, container, self.slotKey, "HELPFUL", {
+        candidateFilters = CandidateFilters(self.family),
         initializeFrame = function(button)
             button:ClearAllPoints()
             button:SetAllPoints(host)
@@ -189,7 +172,7 @@ local function BuildLow(host, seconds)
             pcall(button.SetMouseClickEnabled, button, false)
             pcall(button.EnableMouseMotion, button, false)
             part.look = NewLook(button)
-            pcall(button.SetIcon, button, part.look.icon) -- the game shows the Seal that's up
+            pcall(button.SetIcon, button, part.look.icon) -- the game shows the buff that's up
             local text = button:CreateFontString(nil, "BACKGROUND")
             text:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 64, "")
             text:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", -GATE_MARGIN - 320, -GATE_MARGIN)
@@ -206,10 +189,11 @@ local function BuildLow(host, seconds)
     return part
 end
 
-local function Build()
+local function Build(self)
+    local state = self.state
     local app = Prepped:GetAppearance()
     local width, height = BarSize(app)
-    local root = CreateFrame("Frame", "PreppedSealWarning", UIParent)
+    local root = CreateFrame("Frame", self.frameName, UIParent)
     root:SetSize(width, height)
     root:SetMovable(true)
     root:SetClampedToScreen(true)
@@ -220,12 +204,12 @@ local function Build()
     host:SetAllPoints(root)
     state.root, state.host = root, host
 
-    local missing, err = BuildMissing(host, width, height)
-    if not missing then Log(err); return false end
+    local missing, err = BuildMissing(self, host, width, height)
+    if not missing then self:Log(err); return false end
     state.missing = missing
     local low
-    low, err = BuildLow(host, Prepped:GetRuleThreshold(RULE_ID))
-    if low then state.low = low else Log(err) end -- "Missing Seal" works without it
+    low, err = BuildLow(self, host, Prepped:GetRuleThreshold(self.ruleId))
+    if low then state.low = low else self:Log(err) end -- "Missing" works without it
     return true
 end
 
@@ -234,27 +218,29 @@ end
 ------------------------------------------------------------------------
 local function Round(value) return floor(value + 0.5) end
 
-local function CurrentPosition()
-    return Prepped:GetAppearance().sealPosition or DEFAULT_POSITION
+function CombatWarning:CurrentPosition()
+    return Prepped:GetAppearance()[self.positionKey] or self.defaultPosition
 end
 
-local function ApplyPosition()
-    local root = state.root
+function CombatWarning:ApplyPosition()
+    local root = self.state.root
     if not root then return end
-    local position = CurrentPosition()
+    local position = self:CurrentPosition()
     root:ClearAllPoints()
     root:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
 end
 
-local function SetPosition(x, y)
-    Prepped:GetAppearance().sealPosition = { x = Round(x), y = Round(y) }
-    ApplyPosition()
+function CombatWarning:SetPosition(x, y)
+    Prepped:GetAppearance()[self.positionKey] = { x = Round(x), y = Round(y) }
+    self:ApplyPosition()
 end
 
 local NUDGE = { UP = { 0, 1 }, DOWN = { 0, -1 }, LEFT = { -1, 0 }, RIGHT = { 1, 0 } }
 
-local function BuildMover()
+local function BuildMover(self)
+    local state = self.state
     local root = state.root
+    local _, _, moverLabel = self.texts()
     local mover = CreateFrame("Frame", nil, root)
     mover:SetPoint("TOPLEFT", root, "TOPLEFT", -6, 6)
     mover:SetPoint("BOTTOMRIGHT", root, "BOTTOMRIGHT", 6, -6)
@@ -266,7 +252,7 @@ local function BuildMover()
     bg:SetColorTexture(0.1, 0.45, 0.9, 0.3)
     local label = mover:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     label:SetPoint("BOTTOM", mover, "TOP", 0, 4)
-    label:SetText(L["Seal warning (only in combat)"])
+    label:SetText(moverLabel)
     mover:SetScript("OnDragStart", function()
         if not InCombatLockdown() then root:StartMoving() end
     end)
@@ -274,39 +260,39 @@ local function BuildMover()
         root:StopMovingOrSizing()
         local x, y = root:GetCenter()
         local centerX, centerY = UIParent:GetCenter()
-        if not (x and centerX) then return ApplyPosition() end
+        if not (x and centerX) then return self:ApplyPosition() end
         local scale = root:GetEffectiveScale() / UIParent:GetEffectiveScale()
-        SetPosition(x * scale - centerX, y * scale - centerY)
+        self:SetPosition(x * scale - centerX, y * scale - centerY)
     end)
     mover:SetScript("OnMouseUp", function(_, button)
         if button == "RightButton" then ns.Display:SetUnlocked(false) end
     end)
-    mover:SetScript("OnEnter", function(self)
-        if not InCombatLockdown() then self:EnableKeyboard(true) end
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(L["Seal warning (only in combat)"], 1, 1, 1)
+    mover:SetScript("OnEnter", function(frame)
+        if not InCombatLockdown() then frame:EnableKeyboard(true) end
+        GameTooltip:SetOwner(frame, "ANCHOR_TOP")
+        GameTooltip:SetText(moverLabel, 1, 1, 1)
         GameTooltip:AddLine(L["Drag to move it."], 1, 0.82, 0)
         GameTooltip:AddLine(L["Arrow keys move it by 1 pixel, with Shift by 10."], 1, 0.82, 0)
         GameTooltip:AddLine(L["Right-click or press Escape when you're done."], 1, 0.82, 0)
         GameTooltip:Show()
     end)
-    mover:SetScript("OnLeave", function(self)
-        if not InCombatLockdown() then self:EnableKeyboard(false) end
-        if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+    mover:SetScript("OnLeave", function(frame)
+        if not InCombatLockdown() then frame:EnableKeyboard(false) end
+        if GameTooltip:GetOwner() == frame then GameTooltip:Hide() end
     end)
-    mover:SetScript("OnKeyDown", function(self, key)
+    mover:SetScript("OnKeyDown", function(frame, key)
         if InCombatLockdown() then return end
         local step = NUDGE[key]
         if step then
-            self:SetPropagateKeyboardInput(false)
+            frame:SetPropagateKeyboardInput(false)
             local amount = IsShiftKeyDown() and 10 or 1
-            local position = CurrentPosition()
-            SetPosition(position.x + step[1] * amount, position.y + step[2] * amount)
+            local position = self:CurrentPosition()
+            self:SetPosition(position.x + step[1] * amount, position.y + step[2] * amount)
         elseif key == "ESCAPE" then
-            self:SetPropagateKeyboardInput(false)
+            frame:SetPropagateKeyboardInput(false)
             ns.Display:SetUnlocked(false)
         else
-            self:SetPropagateKeyboardInput(true)
+            frame:SetPropagateKeyboardInput(true)
         end
     end)
     mover:Hide()
@@ -316,11 +302,12 @@ end
 ------------------------------------------------------------------------
 -- Keeping it in line with the settings
 ------------------------------------------------------------------------
-local function Wanted()
-    return Prepped:GetPlayerClass() == "PALADIN" and Prepped:IsRuleEnabled(RULE_ID) and API.KnowsFamily(SEALS)
+function CombatWarning:Wanted()
+    return Prepped:GetPlayerClass() == self.class and Prepped:IsRuleEnabled(self.ruleId) and API.KnowsFamily(self.family)
 end
 
-local function SetAlpha(alpha)
+function CombatWarning:SetAlpha(alpha)
+    local state = self.state
     if state.alpha ~= alpha then
         pcall(state.root.SetAlpha, state.root, alpha)
         state.alpha = alpha
@@ -328,88 +315,145 @@ local function SetAlpha(alpha)
 end
 
 -- Out of combat: size, look, threshold and the low part on or off.
-local function Sync()
+local function Sync(self)
+    local state = self.state
     local app = Prepped:GetAppearance()
     local width, height = BarSize(app)
     local missing, low = state.missing, state.low
     if missing.width ~= width or missing.height ~= height then
         state.root:SetSize(width, height)
-        pcall(missing.container.SetAuraGroupLayout, missing.container, GROUP_KEY, { elementWidth = width + 1, elementHeight = height })
+        pcall(missing.container.SetAuraGroupLayout, missing.container, self.groupKey, { elementWidth = width + 1, elementHeight = height })
         missing.width, missing.height = width, height
     end
+    local missingText, lowText = self.texts()
+    local icon = FamilyIcon(self.family)
     local bg, fc = app.bgColor, app.fontColor
-    local style = format("%d/%d/%s/%s/%s,%s,%s,%s/%s,%s,%s", width, app.fontSize, tostring(Prepped:GetDisplayOption("showIcons")),
-        tostring(SealIcon()), bg.r, bg.g, bg.b, tostring(bg.a), fc.r, fc.g, fc.b)
+    local style = format("%d/%d/%s/%s/%s,%s,%s,%s/%s,%s,%s/%s/%s", width, app.fontSize, tostring(Prepped:GetDisplayOption("showIcons")),
+        tostring(icon), bg.r, bg.g, bg.b, tostring(bg.a), fc.r, fc.g, fc.b, missingText, lowText)
     if state.style ~= style then
         state.style = style
-        StyleLook(missing.look, state.host, app, L["Missing Seal"], SealIcon())
+        StyleLook(missing.look, state.host, app, missingText, icon)
         if low and low.look then
-            local ok, err = pcall(StyleLook, low.look, state.host, app, L["Seal running out"], nil)
-            if not ok then Log(err) end
+            local ok, err = pcall(StyleLook, low.look, state.host, app, lowText, nil)
+            if not ok then self:Log(err) end
         end
     end
-    ApplyPosition()
+    self:ApplyPosition()
     if low then
-        local seconds = Prepped:GetRuleThreshold(RULE_ID)
+        local seconds = Prepped:GetRuleThreshold(self.ruleId)
         if low.seconds ~= seconds then
             local formatter = GateFormatter(seconds)
             if formatter and pcall(low.button.SetDurationText, low.button, low.gateText, { textFormatter = formatter }) then
                 low.seconds = seconds
             end
         end
-        local lowOn = Prepped:IsLowEnabled(RULE_ID)
+        local lowOn = Prepped:IsLowEnabled(self.ruleId)
         if low.on ~= lowOn then
-            pcall(low.container.SetAuraSlotEnabled, low.container, SLOT_KEY, lowOn)
+            pcall(low.container.SetAuraSlotEnabled, low.container, self.slotKey, lowOn)
             low.gate:SetShown(lowOn)
             low.on = lowOn
         end
     end
 end
 
+function CombatWarning:Log(err)
+    self.state.lastError = tostring(err)
+end
+
+function CombatWarning:IsAvailable()
+    if self.state.broken then return false end
+    return ClientCanDraw()
+end
+
 -- Called with every reminder check.
-function SealWarning:Update()
-    local wanted = Wanted()
+function CombatWarning:Update()
+    local state = self.state
+    local wanted = self:Wanted()
     if not state.root then
         if not wanted or InCombatLockdown() or API.AreAurasRestricted() or not self:IsAvailable() then return end
-        local ok, built = pcall(Build)
-        if not ok then Log(built) end
-        if not (ok and built) then state.available = false; return end
-        BuildMover()
+        local ok, built = pcall(Build, self)
+        if not ok then self:Log(built) end
+        if not (ok and built) then state.broken = true; return end
+        BuildMover(self)
     end
     local inCombat = API.InCombat()
     if not InCombatLockdown() then
-        local ok, err = pcall(Sync)
-        if not ok then Log(err) end
+        local ok, err = pcall(Sync, self)
+        if not ok then self:Log(err) end
         local moving = wanted and ns.Display:IsUnlocked()
         if state.mover:IsShown() ~= moving then state.mover:SetShown(moving) end
     end
     local testing = state.testUntil and GetTime() < state.testUntil
-    SetAlpha((wanted and (inCombat or testing or ns.Display:IsUnlocked())) and 1 or 0)
+    self:SetAlpha((wanted and (inCombat or testing or ns.Display:IsUnlocked())) and 1 or 0)
 end
 
--- /prepped sealtest: show the bar out of combat for a while.
-function SealWarning:Test()
-    if not Wanted() then return false, L["The Seal warning is off, or you don't know a Seal yet."] end
-    if not self:IsAvailable() then return false, L["This client can't draw buffs for add-ons, so there's no Seal warning."] end
-    state.testUntil = GetTime() + TEST_SECONDS
+-- /prepped combattest: show the bar out of combat for a while.
+-- Returns ok, or false and why not.
+function CombatWarning:Test()
+    if not self:Wanted() then return false, self.notReadyText end
+    if not self:IsAvailable() then return false, L["This client can't draw buffs for add-ons, so there's no in-combat warning."] end
+    self.state.testUntil = GetTime() + TEST_SECONDS
     self:Update()
-    if not state.root then return false, L["The Seal warning couldn't be set up; please report the output of /prepped debug."] end
+    if not self.state.root then return false, L["The in-combat warning couldn't be set up; please report the output of /prepped debug."] end
     return true
 end
 
-function SealWarning:ResetPosition()
-    Prepped:GetAppearance().sealPosition = nil
-    ApplyPosition()
+function CombatWarning:ResetPosition()
+    Prepped:GetAppearance()[self.positionKey] = nil
+    self:ApplyPosition()
 end
 
 -- For /prepped debug.
-function SealWarning:Describe()
+function CombatWarning:Describe()
+    local state = self.state
     if not state.root then
-        return format("not built (available: %s%s)", tostring(state.available),
+        return format("not built (available: %s%s)", tostring(not state.broken and clientCanDraw),
             state.lastError and (", error: " .. state.lastError) or "")
     end
     local low = state.low
     return format("built, shown %s, low warning %s at %ss%s", tostring(state.alpha == 1),
         low and tostring(low.on) or "unavailable", low and tostring(low.seconds) or "-",
         state.lastError and (", last error: " .. state.lastError) or "")
+end
+
+------------------------------------------------------------------------
+-- Creating one
+------------------------------------------------------------------------
+-- def = {
+--   name             "Seal": frames and aura keys are named after it (PreppedSealWarning, ...)
+--   ruleId, class    its rule (enabled, "warn when expiring" and its seconds) and class token
+--   family           API.SpellFamily of the buff's spell IDs (any of them counts)
+--   positionKey      where its position is saved in the appearance settings
+--   defaultPosition  { x, y } from the screen's center
+--   texts()          -> "missing" text, "running out" text, label while moving it
+--   debugLabel       its line in /prepped debug ("Seal warning")
+--   notReadyText     why /prepped combattest shows nothing (rule off or buff not learned)
+-- }
+function CombatWarning.New(def)
+    local warning = setmetatable(def, CombatWarning)
+    warning.frameName = "Prepped" .. def.name .. "Warning"
+    warning.groupKey = "Prepped" .. def.name .. "Missing"
+    warning.slotKey = "Prepped" .. def.name .. "Low"
+    warning.state = {}
+    ns.CombatWarnings[#ns.CombatWarnings + 1] = warning
+    return warning
+end
+
+-- The bar for your class, if any (/prepped combattest).
+function CombatWarning.ForPlayer()
+    local classToken = Prepped:GetPlayerClass()
+    for _, warning in ipairs(ns.CombatWarnings) do
+        if warning.class == classToken then return warning end
+    end
+end
+
+function CombatWarning.UpdateAll()
+    for _, warning in ipairs(ns.CombatWarnings) do
+        local ok, err = pcall(warning.Update, warning)
+        if not ok then warning:Log(err) end
+    end
+end
+
+function CombatWarning.ResetAllPositions()
+    for _, warning in ipairs(ns.CombatWarnings) do warning:ResetPosition() end
 end

@@ -1,5 +1,6 @@
 -- reminders_rogue.lua
--- Rogue reminders: ammo, weapon poisons, poison stock, Flash and Blinding Powder.
+-- Rogue reminders: ammo, weapon poisons, poison stock, Flash and Blinding Powder,
+-- and Slice and Dice in combat (drawn by the game, see combat_warning.lua).
 
 local _, ns = ...
 local API, L, Action = ns.API, ns.L, ns.Action
@@ -11,6 +12,18 @@ local BLIND = API.SpellFamily("Blind", { 2094 }, { class = "ROGUE" })
 -- Poisons is a secondary skill in Forever (skill line 40), not a spellbook spell.
 local POISONS = API.SpellFamily("Poisons", { 2842 }, { class = "ROGUE" })
 local POISONS_SKILL_LINE = 40
+local SLICE_AND_DICE = API.SpellFamily("Slice and Dice", { 5171, 6774 }, { class = "ROGUE", aura = true })
+
+ns.CombatWarning.New({
+    name = "SliceAndDice", ruleId = "rogue_slice_and_dice_combat", class = "ROGUE", family = SLICE_AND_DICE,
+    positionKey = "sliceAndDicePosition", defaultPosition = { x = 0, y = 150 },
+    texts = function()
+        local name = C_Spell.GetSpellName(SLICE_AND_DICE.ids[1]) or "Slice and Dice"
+        return format(L["Missing %s"], name), format(L["%s running out"], name), format(L["%s warning (only in combat)"], name)
+    end,
+    debugLabel = "Slice and Dice warning",
+    notReadyText = L["The in-combat warning is off, or you don't know the spell yet."],
+})
 
 local FLASH_POWDER = 5140    -- vendor reagent
 local BLINDING_POWDER = 5530 -- made with Poisons, not sold by vendors
@@ -131,6 +144,12 @@ Prepped:RegisterModule({
                 local itemID, bag, bagSlot = FindPoison(slot == API.MAIN_HAND_SLOT and MAIN_HAND_CHOICE or OFF_HAND_CHOICE)
                 return itemID and Action.UseItem(bag, bagSlot, itemID, slot) or nil
             end,
+        },
+        {
+            -- No check: drawn by the game in combat (combat_warning.lua)
+            id = "rogue_slice_and_dice_combat", label = L["Slice and Dice Warning in Combat"], hasLowWarningToggle = true,
+            defaultThreshold = 3, range = { 1, 10, 1 },
+            description = L["In combat, shows a bar while Slice and Dice isn't up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
     },
 })

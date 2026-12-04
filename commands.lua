@@ -101,7 +101,6 @@ function Prepped:PrintDebugReport()
         -- Judgement needs an active Seal: if this still reads in combat, it can
         -- stand in for the Seal buff, which Forever hides in combat.
         DebugLine("Judgement usable: %s", API.KnowsSpell(20271) and API.DescribeSpellUsable(20271) or "not learned")
-        DebugLine("Seal warning: %s", ns.SealWarning:Describe())
     elseif classToken == "DRUID" then
         DebugLine("Shapeshift form ID: %s", tostring(GetShapeshiftFormID()))
     elseif classToken == "HUNTER" or classToken == "WARLOCK" then
@@ -124,6 +123,9 @@ function Prepped:PrintDebugReport()
         DebugLine("Unspent Legacy points: unavailable")
     end
     DebugLine("Spells seen working without their reagent: %s", ListOrNone(API.GetReagentFreeSpells()))
+    for _, warning in ipairs(ns.CombatWarnings) do
+        if warning.class == classToken then DebugLine("%s: %s", warning.debugLabel, warning:Describe()) end
+    end
     local trackingState, trackingName, trackingSpellID = API.GetTrackingState()
     DebugLine("Tracking: %s%s (API: %s)", trackingState,
         trackingState == "active" and format(" %s %s", tostring(trackingName), tostring(trackingSpellID)) or "",
@@ -182,8 +184,8 @@ local function PrintHelp()
     print("  " .. Command("/prepped snooze [minutes]") .. " - "
         .. format(L["hide the reminders on screen for a while (default %d minutes)"], DEFAULT_SNOOZE_MINUTES))
     print("  " .. Command("/prepped unsnooze") .. " - " .. L["bring snoozed reminders back"])
-    if Prepped:GetPlayerClass() == "PALADIN" then
-        print("  " .. Command("/prepped sealtest") .. " - " .. L["show the Seal warning for 20 seconds"])
+    if ns.CombatWarning.ForPlayer() then
+        print("  " .. Command("/prepped combattest") .. " - " .. L["show your in-combat warning for 20 seconds"])
     end
     print("  " .. Command("/prepped debug") .. " - " .. L["what Prepped sees, for bug reports"])
 end
@@ -211,9 +213,15 @@ SlashCmdList["PREPPED"] = function(msg)
         Prepped:SetMoving(true)
     elseif command == "lock" then
         Prepped:SetMoving(false)
-    elseif command == "sealtest" then
-        local ok, why = ns.SealWarning:Test()
-        Prepped:Print(ok and L["Seal warning shown for 20 seconds: \"Missing Seal\" without a Seal, \"Seal running out\" in its last seconds."] or why)
+    elseif command == "combattest" or command == "sealtest" then
+        local warning = ns.CombatWarning.ForPlayer()
+        if not warning then
+            Prepped:Print(L["Your class has no in-combat warning."])
+        else
+            local ok, why = warning:Test()
+            local missingText, lowText = warning.texts()
+            Prepped:Print(ok and format(L["In-combat warning shown for 20 seconds: \"%s\" without it, \"%s\" in its last seconds."], missingText, lowText) or why)
+        end
     elseif command == "help" then
         PrintHelp()
     else

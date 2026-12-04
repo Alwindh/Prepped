@@ -143,7 +143,7 @@ Prepped:RegisterRules("General", {
 --     profiles = { ["Name - Realm"] = profile },
 --     appearance = { fontSize, minWidth, fontColor = { r, g, b }, bgColor = { r, g, b, a },
 --                    showIcons, growUp, clickable, position = { x, y },  -- these four: nil = default
---                    sealPosition = { x, y } },  -- the Paladin Seal warning (seal_warning.lua)
+--                    sealPosition, shoutPosition, sliceAndDicePosition = { x, y } },  -- in-combat bars (combat_warning.lua)
 --     characters = { ["Name - Realm"] = { snoozed = { [ruleId] = until }, lastSpell = { [ruleId] = spellID } } },
 -- }
 -- profile = { enabledRules = {}, enabledLowRules = {}, thresholds = {} } holds only
@@ -197,7 +197,7 @@ local function RepairAppearance(settings)
     for key in pairs(DISPLAY_DEFAULTS) do
         if app[key] ~= nil and type(app[key]) ~= "boolean" then app[key] = nil end
     end
-    for _, key in ipairs({ "position", "sealPosition" }) do
+    for _, key in ipairs({ "position", "sealPosition", "shoutPosition", "sliceAndDicePosition" }) do
         local position = app[key]
         if position ~= nil and (type(position) ~= "table" or type(position.x) ~= "number" or type(position.y) ~= "number") then
             app[key] = nil
@@ -794,8 +794,8 @@ function Prepped:CheckReminders()
     self:EvaluateReminders()
     ns.Display:Render(pendingCount, pendingTexts, pendingIds, pendingIcons)
     NoteAppearedReminders(self)
-    if ns.SealWarning then
-        local ok, err = pcall(ns.SealWarning.Update, ns.SealWarning)
+    if ns.CombatWarning then
+        local ok, err = pcall(ns.CombatWarning.UpdateAll)
         if not ok then ReportError(err) end
     end
 
@@ -967,7 +967,7 @@ local handlers = {
     PLAYER_REGEN_DISABLED = function()
         API.InvalidateAuras()
         ns.Display:OnCombatStart()
-        if ns.SealWarning then pcall(ns.SealWarning.Update, ns.SealWarning) end
+        if ns.CombatWarning then pcall(ns.CombatWarning.UpdateAll) end
     end,
     PLAYER_REGEN_ENABLED = API.InvalidateAuras,
     ENCOUNTER_START = API.InvalidateAuras,

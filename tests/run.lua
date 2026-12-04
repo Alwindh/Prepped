@@ -1026,83 +1026,111 @@ do
 end
 
 ------------------------------------------------------------------------
--- Paladin Seal warning: drawn by the game (Blizzard_AuraContainer) in combat
+-- In-combat bars (Paladin Seal, Battle Shout, Slice and Dice): drawn by the
+-- game (Blizzard_AuraContainer)
 ------------------------------------------------------------------------
-local function SealParts(env)
+local function BarParts(env, name)
     local missing, low
     for _, record in ipairs(env.__auraContainers) do
-        if record.groups.PreppedSealMissing then missing = record end
-        if record.slots.PreppedSealLow then low = record end
+        if record.groups["Prepped" .. name .. "Missing"] then missing = record end
+        if record.slots["Prepped" .. name .. "Low"] then low = record end
     end
     return missing, low
 end
 
-local function Threshold(record)
-    local options = record.slots.PreppedSealLow.button.__durationOptions
+local function BarWarning(env, name)
+    for _, warning in ipairs(env.__ns.CombatWarnings) do
+        if warning.name == name then return warning end
+    end
+end
+
+local function Threshold(record, name)
+    local options = record.slots["Prepped" .. name .. "Low"].button.__durationOptions
     local breakpoints = options and options.textFormatter and options.textFormatter.breakpoints
     return breakpoints and breakpoints[2].threshold
 end
 
-do
-    local S = { class = "PALADIN", spells = { 20154 }, time = NOW, auraContainers = true }
+-- bar = { label, class, spells (learned), name, ruleId, ids = { two of its spell IDs }, threshold (default), debugLabel,
+--         missingText, lowText }
+local function CombatBarCase(bar)
+    local tag = bar.label .. " warning: "
+    local S = { class = bar.class, spells = bar.spells, time = NOW, auraContainers = true }
     local env = Mock.BuildEnv(S)
     LoadAddon(env)
-    local P, root = env.Prepped, nil
+    local P, name = env.Prepped, bar.name
     P:CheckReminders()
-    local missing, low = SealParts(env)
-    root = env.PreppedSealWarning
-    Check("seal warning: built for a paladin with a Seal", missing ~= nil and low ~= nil and root ~= nil)
-    if missing and low and root then
-        local group = missing.groups.PreppedSealMissing
-        Check("seal warning: missing part watches your Seals", group.filter == "HELPFUL" and missing.unit == "player"
-            and group.options.candidateFilters.includeSpellIDs[20154] == true and group.options.candidateFilters.includeSpellIDs[20375] == true
+    local missing, low = BarParts(env, name)
+    local root = env["Prepped" .. name .. "Warning"]
+    local warning = BarWarning(env, name)
+    Check(tag .. "built", missing ~= nil and low ~= nil and root ~= nil and warning ~= nil)
+    if missing and low and root and warning then
+        local group = missing.groups["Prepped" .. name .. "Missing"]
+        Check(tag .. "missing part watches the buff", group.filter == "HELPFUL" and missing.unit == "player"
+            and group.options.candidateFilters.includeSpellIDs[bar.ids[1]] == true and group.options.candidateFilters.includeSpellIDs[bar.ids[2]] == true
             and group.options.maxFrameCount == 1)
-        Check("seal warning: missing group is one bar wide (+1 px)", group.options.layout.elementWidth == 401, group.options.layout.elementWidth)
-        Check("seal warning: running-out gate at the default 5 s", Threshold(low) == 5, Threshold(low))
-        Check("seal warning: hidden out of combat", root:GetAlpha() == 0, root:GetAlpha())
+        Check(tag .. "missing group is one bar wide (+1 px)", group.options.layout.elementWidth == 401, group.options.layout.elementWidth)
+        Check(tag .. "running-out gate at the default", Threshold(low, name) == bar.threshold, Threshold(low, name))
+        Check(tag .. "texts", missing.groups and warning.state.missing.look.text:GetText() == bar.missingText
+            and warning.state.low.look.text:GetText() == bar.lowText,
+            tostring(warning.state.missing.look.text:GetText()) .. " / " .. tostring(warning.state.low.look.text:GetText()))
+        Check(tag .. "hidden out of combat", root:GetAlpha() == 0, root:GetAlpha())
 
         S.inCombat = true
         env.__fire("PLAYER_REGEN_DISABLED")
-        Check("seal warning: shown in combat", root:GetAlpha() == 1, root:GetAlpha())
+        Check(tag .. "shown in combat", root:GetAlpha() == 1, root:GetAlpha())
         S.inCombat = false
         env.__fire("PLAYER_REGEN_ENABLED")
         env.__tick(1)
-        Check("seal warning: hidden again after combat", root:GetAlpha() == 0, root:GetAlpha())
+        Check(tag .. "hidden again after combat", root:GetAlpha() == 0, root:GetAlpha())
 
-        P:SetRuleThreshold("paladin_seal_combat", 3)
+        P:SetRuleThreshold(bar.ruleId, 7)
         P:CheckReminders()
-        Check("seal warning: threshold follows the setting", Threshold(low) == 3, Threshold(low))
-        P:SetLowEnabled("paladin_seal_combat", false)
+        Check(tag .. "threshold follows the setting", Threshold(low, name) == 7, Threshold(low, name))
+        P:SetLowEnabled(bar.ruleId, false)
         P:CheckReminders()
-        Check("seal warning: running-out part off", low.enabled.PreppedSealLow == false)
-        P:SetLowEnabled("paladin_seal_combat", true)
+        Check(tag .. "running-out part off", low.enabled["Prepped" .. name .. "Low"] == false)
+        P:SetLowEnabled(bar.ruleId, true)
 
         env.__ns.Display:SetUnlocked(true)
-        Check("seal warning: shown and movable in /prepped move", root:GetAlpha() == 1 and env.__ns.SealWarning.state.mover:IsShown())
+        Check(tag .. "shown and movable in /prepped move", root:GetAlpha() == 1 and warning.state.mover:IsShown())
         env.__ns.Display:SetUnlocked(false)
-        Check("seal warning: locked again", root:GetAlpha() == 0 and not env.__ns.SealWarning.state.mover:IsShown())
+        Check(tag .. "locked again", root:GetAlpha() == 0 and not warning.state.mover:IsShown())
 
-        pcall(env.SlashCmdList.PREPPED, "sealtest")
-        Check("seal warning: /prepped sealtest shows it", root:GetAlpha() == 1, LastPrinted(env))
+        pcall(env.SlashCmdList.PREPPED, "combattest")
+        Check(tag .. "/prepped combattest shows it", root:GetAlpha() == 1, LastPrinted(env))
         env.__tick(21)
-        Check("seal warning: test ends", root:GetAlpha() == 0, root:GetAlpha())
+        Check(tag .. "test ends", root:GetAlpha() == 0, root:GetAlpha())
 
-        P:SetRuleEnabled("paladin_seal_combat", false)
+        P:SetRuleEnabled(bar.ruleId, false)
         S.inCombat = true
         env.__fire("PLAYER_REGEN_DISABLED")
-        Check("seal warning: turned off = never shown", root:GetAlpha() == 0, root:GetAlpha())
+        Check(tag .. "turned off = never shown", root:GetAlpha() == 0, root:GetAlpha())
         S.inCombat = false
         env.__fire("PLAYER_REGEN_ENABLED")
 
         pcall(env.SlashCmdList.PREPPED, "debug")
-        Check("seal warning: in /prepped debug", (DebugValue(env, "Seal warning") or ""):find("^built") ~= nil, DebugValue(env, "Seal warning"))
+        Check(tag .. "in /prepped debug", (DebugValue(env, bar.debugLabel) or ""):find("^built") ~= nil, DebugValue(env, bar.debugLabel))
     end
-    Check("seal warning: no Lua errors", #env.__errors == 0, table.concat(env.__errors, " || "))
-    Check("seal warning: no blocked actions", #env.__blocked == 0, table.concat(env.__blocked, ", "))
+    -- only this class's bar is built
+    local built = 0
+    for _, other in ipairs(env.__ns.CombatWarnings) do if env["Prepped" .. other.name .. "Warning"] then built = built + 1 end end
+    Check(tag .. "the only bar built", built == 1, built)
+    Check(tag .. "no Lua errors", #env.__errors == 0, table.concat(env.__errors, " || "))
+    Check(tag .. "no blocked actions", #env.__blocked == 0, table.concat(env.__blocked, ", "))
 end
+
+CombatBarCase({ label = "seal", class = "PALADIN", spells = { 20154 }, name = "Seal", ruleId = "paladin_seal_combat", ids = { 20154, 20375 },
+    threshold = 5, debugLabel = "Seal warning", missingText = "Missing Seal", lowText = "Seal running out" })
+CombatBarCase({ label = "battle shout", class = "WARRIOR", spells = { 6673 }, name = "BattleShout", ruleId = "warrior_battle_shout_combat",
+    ids = { 6673, 25289 }, threshold = 5, debugLabel = "Battle Shout warning", missingText = "Missing Battle Shout", lowText = "Battle Shout running out" })
+CombatBarCase({ label = "slice and dice", class = "ROGUE", spells = { 5171 }, name = "SliceAndDice", ruleId = "rogue_slice_and_dice_combat",
+    ids = { 5171, 6774 }, threshold = 3, debugLabel = "Slice and Dice warning", missingText = "Missing Slice and Dice",
+    lowText = "Slice and Dice running out" })
 
 for _, case in ipairs({
     { "not for other classes", { class = "MAGE", spells = { 1459 }, auraContainers = true } },
+    { "no Battle Shout bar before you know it", { class = "WARRIOR", spells = {}, auraContainers = true } },
+    { "no Slice and Dice bar before you know it", { class = "ROGUE", spells = { 1856 }, auraContainers = true } },
     { "not before you know a Seal", { class = "PALADIN", spells = { 465 }, auraContainers = true } },
     { "not built in combat", { class = "PALADIN", spells = { 20154 }, auraContainers = true, inCombat = true, aurasSecret = true } },
     { "not without Blizzard_AuraContainer", { class = "PALADIN", spells = { 20154 } } },
@@ -1112,7 +1140,8 @@ for _, case in ipairs({
     local env = Mock.BuildEnv(S)
     LoadAddon(env)
     env.Prepped:CheckReminders()
-    Check("seal warning: " .. case[1], env.PreppedSealWarning == nil and #env.__errors == 0, table.concat(env.__errors, " || "))
+    Check("combat bars: " .. case[1], env.PreppedSealWarning == nil and env.PreppedBattleShoutWarning == nil
+        and env.PreppedSliceAndDiceWarning == nil and #env.__errors == 0, table.concat(env.__errors, " || "))
 end
 
 do
@@ -1121,6 +1150,15 @@ do
     LoadAddon(env2)
     pcall(env2.SlashCmdList.PREPPED, "sealtest")
     Check("seal warning: sealtest without a Seal says why", LastPrinted(env2):find("don't know a Seal", 1, true) ~= nil, LastPrinted(env2))
+    local env3 = Mock.BuildEnv({ class = "MAGE", spells = { 1459 }, time = NOW, auraContainers = true })
+    LoadAddon(env3)
+    pcall(env3.SlashCmdList.PREPPED, "combattest")
+    Check("combat bars: combattest for a class without one says so", LastPrinted(env3):find("no in-combat warning", 1, true) ~= nil, LastPrinted(env3))
+    local env4 = Mock.BuildEnv({ class = "PALADIN", spells = { 20154 }, time = NOW, auraContainers = true })
+    LoadAddon(env4)
+    pcall(env4.SlashCmdList.PREPPED, "sealtest")
+    Check("combat bars: /prepped sealtest still works", env4.PreppedSealWarning ~= nil and env4.PreppedSealWarning:GetAlpha() == 1
+        and LastPrinted(env4):find("Missing Seal", 1, true) ~= nil, LastPrinted(env4))
 end
 
 ------------------------------------------------------------------------
