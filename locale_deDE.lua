@@ -385,4 +385,15 @@ ns.AddTranslations("deDE", {
     ["show your in-combat warning for 20 seconds"] = "deine Kampf-Warnung 20 Sekunden lang zeigen",
     ["Lightning Shield Warning in Combat"] = "Blitzschlagschild-Warnung im Kampf",
     ["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange kein Blitzschlagschild (oder Wasserschild) aktiv ist, zum Beispiel wenn seine Aufladungen verbraucht sind. Mit /prepped move verschieben; /prepped combattest zeigt ihn 20 Sekunden lang.",
+    -- Debuffs on your target in combat
+    ["%s running out on your target"] = "%s läuft auf deinem Ziel aus",
+    ["No %s on your target"] = "%s fehlt auf deinem Ziel",
+    ["Demoralizing Shout on Target in Combat"] = "Demoralisierender Ruf auf dem Ziel im Kampf",
+    ["Hunter's Mark on Target in Combat"] = "Mal des Jägers auf dem Ziel im Kampf",
+    ["Sunder Armor on Target in Combat"] = "Rüstung zerreißen auf dem Ziel im Kampf",
+    ["Judgement on Target in Combat"] = "Richturteil auf dem Ziel im Kampf",
+    ["In combat, shows a bar while the enemy you target has no Demoralizing Shout (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange dein feindliches Ziel keinen Demoralisierenden Ruf hat (von wem auch immer). Mit /prepped move verschieben; /prepped combattest zeigt ihn 20 Sekunden lang.",
+    ["In combat, shows a bar while the enemy you target has no Hunter's Mark (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange dein feindliches Ziel kein Mal des Jägers hat (von wem auch immer). Mit /prepped move verschieben; /prepped combattest zeigt ihn 20 Sekunden lang.",
+    ["In combat, shows a bar while the enemy you target has no Sunder Armor (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange dein feindliches Ziel kein Rüstung zerreißen hat (von wem auch immer). Mit /prepped move verschieben; /prepped combattest zeigt ihn 20 Sekunden lang.",
+    ["In combat, shows a bar while the enemy you target has none of the Judgements of the Crusader, Light, Wisdom or Justice (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "Zeigt im Kampf einen Balken, solange dein feindliches Ziel keines der Richturteile des Kreuzfahrers, des Lichts, der Weisheit oder der Gerechtigkeit hat (von wem auch immer). Mit /prepped move verschieben; /prepped combattest zeigt ihn 20 Sekunden lang.",
 })

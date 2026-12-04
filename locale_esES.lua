@@ -385,4 +385,15 @@ ns.AddTranslations("esES", {
     ["show your in-combat warning for 20 seconds"] = "mostrar tu aviso de combate durante 20 segundos",
     ["Lightning Shield Warning in Combat"] = "Aviso de Escudo de relámpagos en combate",
     ["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combate, muestra una barra mientras no tengas Escudo de relámpagos (o Escudo de agua) activo, por ejemplo cuando se agotan sus cargas. Muévela con /prepped move; /prepped combattest la muestra durante 20 segundos.",
+    -- Debuffs on your target in combat
+    ["%s running out on your target"] = "%s a punto de acabar en tu objetivo",
+    ["No %s on your target"] = "Sin %s en tu objetivo",
+    ["Demoralizing Shout on Target in Combat"] = "Grito desmoralizador en el objetivo en combate",
+    ["Hunter's Mark on Target in Combat"] = "Marca del cazador en el objetivo en combate",
+    ["Sunder Armor on Target in Combat"] = "Hender armadura en el objetivo en combate",
+    ["Judgement on Target in Combat"] = "Sentencia en el objetivo en combate",
+    ["In combat, shows a bar while the enemy you target has no Demoralizing Shout (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combate, muestra una barra mientras el enemigo que tienes como objetivo no tenga Grito desmoralizador (de cualquiera). Muévela con /prepped move; /prepped combattest la muestra durante 20 segundos.",
+    ["In combat, shows a bar while the enemy you target has no Hunter's Mark (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combate, muestra una barra mientras el enemigo que tienes como objetivo no tenga Marca del cazador (de cualquiera). Muévela con /prepped move; /prepped combattest la muestra durante 20 segundos.",
+    ["In combat, shows a bar while the enemy you target has no Sunder Armor (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combate, muestra una barra mientras el enemigo que tienes como objetivo no tenga Hender armadura (de cualquiera). Muévela con /prepped move; /prepped combattest la muestra durante 20 segundos.",
+    ["In combat, shows a bar while the enemy you target has none of the Judgements of the Crusader, Light, Wisdom or Justice (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combate, muestra una barra mientras el enemigo que tienes como objetivo no tenga ninguna Sentencia del cruzado, de luz, de sabiduría o de justicia (de cualquiera). Muévela con /prepped move; /prepped combattest la muestra durante 20 segundos.",
 })

@@ -23,7 +23,7 @@ Reminders stay out of your way: supply reminders show up in cities, inns and at 
 - **Icons**: each reminder shows the spell or item it's about (**Show Icons** in Appearance).
 - **Click to fix** (out of combat): left-click casts or uses what the reminder asks for. Buffs with several choices (Auras, Aspects, Blessings, mage armors, shields, demons) use the one you had up or summoned last; Ice Armor takes over from Frost Armor once you learn it. The tooltip says what a click does before you click. Only a reminder's text and icon catch clicks, so the world behind the rest of the bar stays clickable. **Clickable Reminders** in Appearance turns this off. You can bind a key to the first reminder with a macro: `/click PreppedReminderButton1`.
 - **Right-click menu**: snooze a reminder for 15 minutes, an hour or until your next login, turn it off, or open its settings. Snoozes are kept across `/reload` and logouts.
-- **Move them**: `/prepped move`, **Move Reminders** in Appearance, or Blizzard's Edit Mode. Drag the sample reminders anywhere, nudge them with the arrow keys (Shift: 10 pixels), then right-click or press Escape. **Reset Position** puts them back (and the in-combat bars for Seals, Battle Shout, Slice and Dice and Lightning Shield). **Grow Upwards** stacks new reminders above the first one.
+- **Move them**: `/prepped move`, **Move Reminders** in Appearance, or Blizzard's Edit Mode. Drag the sample reminders anywhere, nudge them with the arrow keys (Shift: 10 pixels), then right-click or press Escape. **Reset Position** puts them back (and the in-combat bars). **Grow Upwards** stacks new reminders above the first one.
 - **Live preview**: changing the font, colors or width shows sample reminders for a few seconds, above the options window.
 - **Combat-safe**: in combat the bars keep updating, but nothing is clickable and nothing moves, so Prepped never gets in the way of Blizzard's combat restrictions.
 
@@ -43,7 +43,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - `/prepped`: options
 - `/prepped move` (or `unlock` / `lock`): move the reminders
 - `/prepped snooze [minutes]`: hide the reminders on screen for a while (default 30 minutes); `/prepped unsnooze` brings them back
-- `/prepped combattest` (Paladins, Warriors, Rogues, Shamans): show your in-combat bar (Seal, Battle Shout, Slice and Dice or Lightning Shield) for 20 seconds
+- `/prepped combattest` (Paladins, Warriors, Rogues, Shamans, Hunters): show your in-combat bars that are on (Seal, Battle Shout, Slice and Dice, Lightning Shield, and debuffs on your target) for 20 seconds
 - `/prepped debug`: what Prepped sees, for bug reports
 - `/prepped help`: this list
 
@@ -91,6 +91,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Missing Aspect**: Alerts you if you don't have an Aspect active. Click it to cast the Aspect you had up last (Cheetah and Pack, which are for travelling, don't count).
 - **Missing Pet**: Warns you if your pet isn't out (only if you know *Tame Beast*). Click it to call your pet, or revive it if it's dead.
 - **Unhappy Pet**: Reminds you to feed your pet when it isn't happy (out of combat). Click it to feed your pet food from your bags that it eats.
+- **Hunter's Mark on Target in Combat**: In combat, a bar shows **No Hunter's Mark on your target** and, optionally, **Hunter's Mark running out on your target** in its last seconds (1–10 seconds, default 5). Off by default. Shown only while you have a living enemy targeted; a debuff from anyone counts. Drawn by the game like the Paladin Seal warning (Forever doesn't let add-ons read debuffs in combat either), so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - **Growl on Autocast in Groups**: In a dungeon or raid group, warns when your pet's Growl is on autocast, so your pet doesn't take threat from the tank. Click it to turn autocast off.
 - **Low Pet Food**: Alerts you while **resting** if you have fewer than your configured amount of food items in your bags that your pet can actually eat.
 
@@ -110,6 +111,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Missing Righteous Fury**: Alerts you to activate Righteous Fury if you are in a group, have a shield equipped, and are Protection spec.
 - **Righteous Fury While Not Tanking**: In a dungeon or raid group, warns when Righteous Fury is on while your talents aren't Protection, so you don't take threat from the tank. Click it to turn Righteous Fury off.
 - **Seal Warning in Combat**: In combat, a bar of its own shows **Missing Seal** while you have no Seal up and, optionally, **Seal running out** in its last seconds (adjustable, 1–10 seconds, default 5). Forever doesn't let add-ons read buffs in combat, so the game itself draws this bar from your Seals (Blizzard's aura container, the way ForeverAuras/EverAuras do it); it isn't clickable and makes no sound. Move it with `/prepped move` (it shows with the other reminders); `/prepped combattest` shows it out of combat for 20 seconds.
+- **Judgement on Target in Combat**: In combat, a bar shows **No Judgement on your target** while your target has none of the Judgements of the Crusader, Light, Wisdom or Justice and, optionally, **Judgement running out on your target** in its last seconds (1–10 seconds, default 5). Off by default. Shown only while you have a living enemy targeted; a debuff from anyone counts. Drawn by the game like the Paladin Seal warning (Forever doesn't let add-ons read debuffs in combat either), so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - **Reagent Tracking**: Monitors your stock of **Symbol of Kings** and **Symbol of Divinity** while resting.
 - **"Warn when expiring"**: Optional early warnings for Blessings and Righteous Fury.
 
@@ -156,6 +158,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **No Ammo/Thrown Equipped**: Alerts you if you have a ranged weapon equipped but no ammo or thrown weapon charges.
 - **Critical Ammo**: A "red alert" for when your ranged supplies are nearly empty.
 - **Low Ammo**: A convenience reminder to stock up while resting.
+- **Sunder Armor / Demoralizing Shout on Target in Combat**: In combat, bars of their own show **No Sunder Armor on your target** and **No Demoralizing Shout on your target** and, optionally, that it's **running out on your target** in its last seconds (1–10 seconds, default 5). Off by default. Shown only while you have a living enemy targeted; a debuff from anyone counts. Drawn by the game like the Paladin Seal warning (Forever doesn't let add-ons read debuffs in combat either), so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - **Battle Shout Warning in Combat**: In combat, a bar of its own shows **Missing Battle Shout** while no Battle Shout is on you (another warrior's counts too) and, optionally, **Battle Shout running out** in its last seconds (adjustable, 1–10 seconds, default 5). Drawn by the game like the Paladin Seal warning, so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - *Thrown weapons with durability never run out in Forever, so they don't trigger ammo reminders.*
 
@@ -174,7 +177,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 
 ## WoW Forever Notes
 
-- **Buffs during combat**: Forever doesn't let add-ons read your buffs during combat, even in open-world fights. Buff reminders therefore work out of combat, and Prepped stays quiet in combat instead of guessing. The in-combat bars for Paladin Seals, Battle Shout, Slice and Dice and Lightning Shield are the exception: the game draws them (see above). For other in-combat alerts, add the buff to Blizzard's **Cooldown Manager** and give it an "On Aura Removed" alert.
+- **Buffs during combat**: Forever doesn't let add-ons read your buffs during combat, even in open-world fights. Buff reminders therefore work out of combat, and Prepped stays quiet in combat instead of guessing. The in-combat bars are the exception: the game draws them (see above), for Paladin Seals, Battle Shout, Slice and Dice and Lightning Shield, and for Sunder Armor, Demoralizing Shout, Hunter's Mark and Judgement on your target. For other in-combat alerts, add the buff to Blizzard's **Cooldown Manager** and give it an "On Aura Removed" alert.
 - **Clicking**: Forever, like Blizzard's retail client, doesn't let add-ons change clickable buttons during combat. Prepped's click buttons are put away when combat starts and come back afterwards.
 - **Reagent Economy perk**: If you have this Legacy perk, Prepped detects it and hides the reminders for vendor reagents (Arcane Powder, Runes, Ankhs, Symbols, Flash Powder, candles, Rebirth seeds, Wild Berries/Thornroot, …). Soul Shards and Blinding Powder aren't sold by vendors, so those reminders stay.
 - **Other perks and talents**: when you run out of a reagent and the game still lets you cast the spell that uses it, Prepped stops reminding you about that reagent (until your talents or Legacy perks change). This covers perks Prepped doesn't know about yet; `/prepped debug` lists your Legacy perks so they can be added.

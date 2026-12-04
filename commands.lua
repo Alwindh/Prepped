@@ -184,7 +184,7 @@ local function PrintHelp()
     print("  " .. Command("/prepped snooze [minutes]") .. " - "
         .. format(L["hide the reminders on screen for a while (default %d minutes)"], DEFAULT_SNOOZE_MINUTES))
     print("  " .. Command("/prepped unsnooze") .. " - " .. L["bring snoozed reminders back"])
-    if ns.CombatWarning.ForPlayer() then
+    if #ns.CombatWarning.ForPlayer() > 0 then
         print("  " .. Command("/prepped combattest") .. " - " .. L["show your in-combat warning for 20 seconds"])
     end
     print("  " .. Command("/prepped debug") .. " - " .. L["what Prepped sees, for bug reports"])
@@ -214,15 +214,23 @@ SlashCmdList["PREPPED"] = function(msg)
     elseif command == "lock" then
         Prepped:SetMoving(false)
     elseif command == "combattest" or command == "sealtest" then
-        local warning = ns.CombatWarning.ForPlayer()
-        if not warning then
+        local warnings = ns.CombatWarning.ForPlayer()
+        if #warnings == 0 then
             Prepped:Print(L["Your class has no in-combat warning."])
         else
-            local ok, why = warning:Test()
-            local missingText, lowText = warning.texts()
-            local shown = warning.lowOnly and format(L["In-combat warning shown for 20 seconds: \"%s\" in its last seconds."], lowText)
-                or format(L["In-combat warning shown for 20 seconds: \"%s\" without it, \"%s\" in its last seconds."], missingText, lowText)
-            Prepped:Print(ok and shown or why)
+            -- Every bar that's on; with none on, the first says why not.
+            local toTest = {}
+            for _, warning in ipairs(warnings) do
+                if warning:Wanted() then toTest[#toTest + 1] = warning end
+            end
+            if #toTest == 0 then toTest[1] = warnings[1] end
+            for _, warning in ipairs(toTest) do
+                local ok, why = warning:Test()
+                local missingText, lowText = warning.texts()
+                local shown = warning.lowOnly and format(L["In-combat warning shown for 20 seconds: \"%s\" in its last seconds."], lowText)
+                    or format(L["In-combat warning shown for 20 seconds: \"%s\" without it, \"%s\" in its last seconds."], missingText, lowText)
+                Prepped:Print(ok and shown or why)
+            end
         end
     elseif command == "help" then
         PrintHelp()

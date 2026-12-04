@@ -34,7 +34,7 @@ read_globals = {
     "GetNumGroupMembers", "GetPetActionInfo", "GetRealmName", "GetServerTime", "GetShapeshiftFormID",
     "GetTime", "GetTrackingTexture", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid", "IsMounted", "IsResting",
     "IsShiftKeyDown", "IsUsableSpell", "IsXPUserDisabled", "PlaySound", "StaticPopup_Show", "time",
-    "ToggleTalentFrame", "UnitAffectingCombat", "UnitCharacterPoints", "UnitClass", "UnitExists",
+    "ToggleTalentFrame", "UnitAffectingCombat", "UnitCanAttack", "UnitCharacterPoints", "UnitClass", "UnitExists",
     "UnitIsDead", "UnitIsDeadOrGhost", "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPowerMax",
     "UnitPowerType", "canaccesstable", "issecretvalue",
     -- Settings UI

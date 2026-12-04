@@ -1,6 +1,7 @@
 -- combat_warning.lua
--- In-combat buff bars: "Missing X" and "X running out" (Paladin Seals, Battle
--- Shout, Slice and Dice, Lightning Shield). The class modules create them with CombatWarning.New.
+-- In-combat bars: "Missing X" and "X running out" for your buffs (Paladin Seals,
+-- Battle Shout, Slice and Dice, Lightning Shield) and debuffs on your target
+-- (Sunder Armor, Demoralizing Shout, Hunter's Mark, Judgement). The class modules create them with CombatWarning.New.
 --
 -- Forever hides buffs from add-ons in combat, so Prepped can't check these the
 -- way it checks other buffs. Blizzard_AuraContainer can still draw a buff in
@@ -134,7 +135,7 @@ local function BuildMissing(self, host, width, height)
     local container = CreateFrame("AuraContainer", nil, host, "CustomAuraContainerTemplate")
     container:SetPoint("TOPLEFT", host, "TOPLEFT") -- one point: the game sizes it
     container:SetFrameLevel(host:GetFrameLevel())
-    local ok, err = pcall(container.AddAuraGroup, container, self.groupKey, "HELPFUL", {
+    local ok, err = pcall(container.AddAuraGroup, container, self.groupKey, self.filter, {
         candidateFilters = CandidateFilters(self.family),
         maxFrameCount = 1,
         layout = { elementWidth = width + 1, elementHeight = height },
@@ -145,7 +146,7 @@ local function BuildMissing(self, host, width, height)
         end,
     })
     if not ok then return nil, err end
-    pcall(container.SetUnit, container, "player")
+    pcall(container.SetUnit, container, self.unit)
     local clip = NewPlain(host)
     clip:SetClipsChildren(true)
     clip:SetFrameLevel(host:GetFrameLevel() + 2)
@@ -166,7 +167,7 @@ local function BuildLow(self, host, seconds)
     container:SetPoint("TOPLEFT", host, "TOPLEFT")
     container:SetFrameLevel(gate:GetFrameLevel())
     local part = { gate = gate, container = container, seconds = seconds }
-    local ok, err = pcall(container.AddAuraSlot, container, self.slotKey, "HELPFUL", {
+    local ok, err = pcall(container.AddAuraSlot, container, self.slotKey, self.filter, {
         candidateFilters = CandidateFilters(self.family),
         initializeFrame = function(button)
             button:ClearAllPoints()
@@ -188,7 +189,7 @@ local function BuildLow(self, host, seconds)
         end,
     })
     if not ok or not part.button then return nil, err or "no slot button" end
-    pcall(container.SetUnit, container, "player")
+    pcall(container.SetUnit, container, self.unit)
     return part
 end
 
@@ -321,7 +322,22 @@ end
 -- Keeping it in line with the settings
 ------------------------------------------------------------------------
 function CombatWarning:Wanted()
-    return Prepped:GetPlayerClass() == self.class and Prepped:IsRuleEnabled(self.ruleId) and API.KnowsFamily(self.family)
+    return Prepped:GetPlayerClass() == self.class and Prepped:IsRuleEnabled(self.ruleId)
+        and API.KnowsFamily(self.requires or self.family)
+end
+
+-- A unit API's answer as a boolean; an error or a value hidden in combat
+-- counts as `fallback`.
+local function Ask(fallback, func, ...)
+    local ok, value = pcall(func, ...)
+    if not ok or API.IsSecret(value) then return fallback end
+    return value and true or false
+end
+
+-- Target bars only mean something with a living enemy targeted.
+local function HasEnemyTarget()
+    return Ask(true, UnitExists, "target") and Ask(true, UnitCanAttack, "player", "target")
+        and not Ask(false, UnitIsDeadOrGhost, "target")
 end
 
 function CombatWarning:SetAlpha(alpha)
@@ -405,7 +421,8 @@ function CombatWarning:Update()
         if state.mover:IsShown() ~= moving then state.mover:SetShown(moving) end
     end
     local testing = state.testUntil and GetTime() < state.testUntil
-    self:SetAlpha((wanted and (inCombat or testing or ns.Display:IsUnlocked())) and 1 or 0)
+    local fighting = inCombat and (self.unit ~= "target" or HasEnemyTarget())
+    self:SetAlpha((wanted and (fighting or testing or ns.Display:IsUnlocked())) and 1 or 0)
     if state.preview then
         local sample = wanted and not inCombat and (testing or ns.Display:IsUnlocked()) or false
         if state.preview.frame:IsShown() ~= sample then state.preview.frame:SetShown(sample) end
@@ -448,6 +465,10 @@ end
 --   name             "Seal": frames and aura keys are named after it (PreppedSealWarning, ...)
 --   ruleId, class    its rule (enabled, "warn when expiring" and its seconds) and class token
 --   family           API.SpellFamily of the buff's spell IDs (any of them counts)
+--   requires         family you must know for the bar (default: family); for
+--                    debuffs whose spell IDs aren't the spell you cast (Judgement)
+--   unit, filter     "player", "HELPFUL" (default) or "target", "HARMFUL": a debuff
+--                    on your target from anyone, shown only with a living enemy targeted
 --   positionKey      where its position is saved in the appearance settings
 --   defaultPosition  { x, y } from the screen's center
 --   texts()          -> "missing" text, "running out" text, label while moving it
@@ -460,17 +481,41 @@ function CombatWarning.New(def)
     warning.frameName = "Prepped" .. def.name .. "Warning"
     warning.groupKey = "Prepped" .. def.name .. "Missing"
     warning.slotKey = "Prepped" .. def.name .. "Low"
+    warning.unit = def.unit or "player"
+    warning.filter = def.filter or "HELPFUL"
     warning.state = {}
     ns.CombatWarnings[#ns.CombatWarnings + 1] = warning
     return warning
 end
 
--- The bar for your class, if any (/prepped combattest).
-function CombatWarning.ForPlayer()
-    local classToken = Prepped:GetPlayerClass()
-    for _, warning in ipairs(ns.CombatWarnings) do
-        if warning.class == classToken then return warning end
+-- A bar for a debuff on your target: "No X on your target" / "X running out on
+-- your target". requires: what you must know (default: the debuff's family).
+function CombatWarning.TargetDebuff(name, ruleId, class, family, positionKey, y, debugLabel, requires)
+    local function DebuffName()
+        local spellID = (requires and requires.ids[1]) or family.ids[1]
+        return C_Spell.GetSpellName(spellID) or family.label
     end
+    return CombatWarning.New({
+        name = name, ruleId = ruleId, class = class, family = family, requires = requires,
+        unit = "target", filter = "HARMFUL",
+        positionKey = positionKey, defaultPosition = { x = 0, y = y },
+        texts = function()
+            local spell = DebuffName()
+            return format(L["No %s on your target"], spell), format(L["%s running out on your target"], spell),
+                format(L["%s warning (only in combat)"], spell)
+        end,
+        debugLabel = debugLabel,
+        notReadyText = L["The in-combat warning is off, or you don't know the spell yet."],
+    })
+end
+
+-- The bars for your class (/prepped combattest), possibly none.
+function CombatWarning.ForPlayer()
+    local classToken, list = Prepped:GetPlayerClass(), {}
+    for _, warning in ipairs(ns.CombatWarnings) do
+        if warning.class == classToken then list[#list + 1] = warning end
+    end
+    return list
 end
 
 function CombatWarning.UpdateAll()

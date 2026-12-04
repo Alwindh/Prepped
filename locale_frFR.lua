@@ -385,4 +385,15 @@ ns.AddTranslations("frFR", {
     ["show your in-combat warning for 20 seconds"] = "afficher votre alerte de combat pendant 20 secondes",
     ["Lightning Shield Warning in Combat"] = "Alerte Bouclier de foudre en combat",
     ["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combat, affiche une barre tant que vous n'avez pas de Bouclier de foudre (ou Bouclier d'eau), par exemple quand ses charges sont épuisées. Déplacez-la avec /prepped move ; /prepped combattest l'affiche pendant 20 secondes.",
+    -- Debuffs on your target in combat
+    ["%s running out on your target"] = "%s bientôt terminé sur votre cible",
+    ["No %s on your target"] = "Pas de %s sur votre cible",
+    ["Demoralizing Shout on Target in Combat"] = "Cri démoralisant sur la cible en combat",
+    ["Hunter's Mark on Target in Combat"] = "Marque du chasseur sur la cible en combat",
+    ["Sunder Armor on Target in Combat"] = "Fracasser armure sur la cible en combat",
+    ["Judgement on Target in Combat"] = "Jugement sur la cible en combat",
+    ["In combat, shows a bar while the enemy you target has no Demoralizing Shout (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combat, affiche une barre tant que l'ennemi ciblé n'a pas de Cri démoralisant (de n'importe qui). Déplacez-la avec /prepped move ; /prepped combattest l'affiche pendant 20 secondes.",
+    ["In combat, shows a bar while the enemy you target has no Hunter's Mark (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combat, affiche une barre tant que l'ennemi ciblé n'a pas de Marque du chasseur (de n'importe qui). Déplacez-la avec /prepped move ; /prepped combattest l'affiche pendant 20 secondes.",
+    ["In combat, shows a bar while the enemy you target has no Sunder Armor (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combat, affiche une barre tant que l'ennemi ciblé n'a pas de Fracasser armure (de n'importe qui). Déplacez-la avec /prepped move ; /prepped combattest l'affiche pendant 20 secondes.",
+    ["In combat, shows a bar while the enemy you target has none of the Judgements of the Crusader, Light, Wisdom or Justice (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combat, affiche une barre tant que l'ennemi ciblé n'a aucun Jugement du croisé, de lumière, de sagesse ou de justice (de n'importe qui). Déplacez-la avec /prepped move ; /prepped combattest l'affiche pendant 20 secondes.",
 })

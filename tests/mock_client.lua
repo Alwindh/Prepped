@@ -40,6 +40,7 @@
 --   missingSpellIDs          { [spellID] = true } the client doesn't know
 --   breakSettings            the Settings API errors
 --   shift                    Shift is held down
+--   target                   { dead, friendly }: what you have targeted (nil: nothing)
 --   tracking                 spell ID of the tracking that's on (the minimap's tracking list
 --                            holds the learned tracking spells and the town services)
 --   trackingAPI              "texture": the client only has GetTrackingTexture; "none": neither
@@ -83,6 +84,7 @@ def("Tame Beast", 1515); def("Call Pet", 883); def("Revive Pet", 982); def("Feed
 def("Aspect of the Hawk", 13165, 14318, 14319, 14320, 14321, 14322, 25296)
 def("Aspect of the Monkey", 13163); def("Aspect of the Cheetah", 5118); def("Aspect of the Pack", 13159)
 def("Aspect of the Beast", 13161); def("Aspect of the Wild", 20043, 20190)
+def("Hunter's Mark", 1130, 14323, 14324, 14325)
 def("Growl", 2649, 14916, 14917, 14918, 14919, 14920, 14921); def("Bite", 17253)
 -- Mage
 def("Arcane Intellect", 1459, 1460, 1461, 10156, 10157); def("Arcane Brilliance", 23028)
@@ -98,6 +100,8 @@ def("Teleport: Stonard", 777777) -- a Forever-only teleport whose ID Prepped doe
 def("Seal of Righteousness", 20154, 21084); def("Seal of Command", 20375); def("Seal of the Crusader", 21082)
 def("Seal of Justice", 20164); def("Seal of Light", 20165); def("Seal of Wisdom", 20166); def("Seal of Fury", 20421, 20423)
 def("Judgement", 20271)
+def("Judgement of the Crusader", 21183, 20188, 20300, 20301, 20302, 20303); def("Judgement of Light", 20185, 20344, 20345, 20346)
+def("Judgement of Wisdom", 20186, 20354, 20355); def("Judgement of Justice", 20184)
 def("Devotion Aura", 465); def("Retribution Aura", 7294); def("Concentration Aura", 19746)
 def("Shadow Resistance Aura", 19876); def("Frost Resistance Aura", 19888); def("Fire Resistance Aura", 19891); def("Sanctity Aura", 20218)
 -- Forever has no Blessing of Light or Sanctuary, and Salvation isn't a blessing any more
@@ -130,6 +134,7 @@ def("Grace of Air Totem", 8835, 10627, 25359); def("Windwall Totem", 15107, 1511
 -- Forever has no Tranquil Air Totem
 -- Warrior
 def("Battle Shout", 6673, 5242, 6192, 11549, 11550, 11551, 25289)
+def("Sunder Armor", 7386, 7405, 8380, 11596, 11597); def("Demoralizing Shout", 1160, 6190, 11554, 11555, 11556)
 -- Warlock
 def("Demon Skin", 687, 696); def("Demon Armor", 706, 1086, 11733, 11734, 11735)
 def("Summon Imp", 688); def("Summon Voidwalker", 697); def("Summon Succubus", 712); def("Summon Felhunter", 691)
@@ -606,7 +611,11 @@ function Mock.BuildEnv(S)
     end
     env.GetShapeshiftFormID = function() return S.form end
     env.IsResting = function() return S.resting == true end
-    env.UnitIsDeadOrGhost = function() return S.dead == true end
+    env.UnitIsDeadOrGhost = function(u)
+        if u == "target" then return S.target ~= nil and S.target.dead == true end
+        return S.dead == true
+    end
+    env.UnitCanAttack = function(_, u) return u == "target" and S.target ~= nil and not S.target.friendly end
     env.UnitOnTaxi = function() return false end
     env.UnitAffectingCombat = function() return S.inCombat == true end
     env.InCombatLockdown = InLockdown
@@ -621,7 +630,7 @@ function Mock.BuildEnv(S)
     end
     env.IsInInstance = function() return S.instanceType ~= nil, S.instanceType or "none" end
     env.GetNumGroupMembers = function() return (S.inGroup or S.inRaid or S.instanceGroup) and 5 or 0 end
-    env.UnitExists = function(u) return u == "player" or (u == "pet" and S.pet ~= nil) end
+    env.UnitExists = function(u) return u == "player" or (u == "pet" and S.pet ~= nil) or (u == "target" and S.target ~= nil) end
     env.UnitIsDead = function(u) return u == "pet" and S.pet and S.pet.dead or false end
     env.GetInventoryItemID = function(_, slot) return S.equipped and S.equipped[slot] end
     env.GetInventoryItemCount = function(_, slot)
