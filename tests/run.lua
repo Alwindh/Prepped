@@ -621,15 +621,14 @@ local function ShowsRule(env, ruleId)
     return false
 end
 
--- Neither stone or oil reminder shows (enUS and deDE).
+-- The stone or oil reminder doesn't show (enUS and deDE).
 local function NoStoneReminders(label, S)
     local en = R(label, S)
-    for _, ruleId in ipairs({ "general_weapon_enchant", "general_weapon_enchant_stock" }) do
-        Check("enUS " .. label .. " | no " .. ruleId, not ShowsRule(en, ruleId), Shown(en))
-    end
+    Check("enUS " .. label .. " | no stone or oil reminder", not ShowsRule(en, "general_weapon_enchant"), Shown(en))
+    return en
 end
 
--- Missing while out adventuring, with one in the bags that fits the weapon
+-- Only while you carry one, aren't resting and the weapon has none on it
 R("stones: sharpening stone missing on a sword", { class = "WARRIOR", equipped = SWORD, bags = Carry({ DENSE, 10 }) }, { APPLY_DENSE })
 R("stones: a shield isn't a weapon", { class = "WARRIOR", equipped = { [16] = 2131, [17] = SHIELD }, bags = Carry({ DENSE, 10 }) }, { APPLY_DENSE })
 NoStoneReminders("stones: not while resting", { class = "WARRIOR", resting = true, equipped = SWORD, bags = Carry({ DENSE, 10 }) })
@@ -637,6 +636,14 @@ R("stones: not while mounted", { class = "WARRIOR", mounted = true, equipped = S
 NoStoneReminders("stones: none in your bags", { class = "WARRIOR", equipped = SWORD })
 NoStoneReminders("stones: no weapon", { class = "WARRIOR", bags = Carry({ DENSE, 10 }) })
 NoStoneReminders("stones: already on the weapon", { class = "WARRIOR", equipped = SWORD, bags = Carry({ DENSE, 10 }), enchants = STONE_ON })
+NoStoneReminders("stones: on the weapon, even when about to run out", { class = "WARRIOR", equipped = SWORD, bags = Carry({ DENSE, 10 }),
+    enchants = { [0] = { { type = TEMPORARY, ms = 45000 } } } })
+do
+    -- Never a reminder to buy or make more, not even in town with the last one left
+    local en = NoStoneReminders("stones: no reminder to restock", { class = "WARRIOR", resting = true, equipped = SWORD, bags = Carry({ DENSE, 1 }) })
+    Check("stones: no reminder names the stone in town", not Shown(en):find("Sharpening Stone", 1, true), Shown(en))
+    Check("stones: one reminder rule only", en.Prepped:GetRule("general_weapon_enchant_stock") == nil)
+end
 -- In Forever a poison is an imbue next to the stone, so it doesn't count
 R("stones: a poison isn't a stone", { class = "ROGUE", spells = { 1856 }, skills = { [40] = 120 }, equipped = SWORD, items = { [6947] = 30 },
     bags = Carry({ DENSE, 10 }), enchants = { [0] = { { type = IMBUE, ms = 1800000 } } } }, { APPLY_DENSE }, POISON_TEXTS)
@@ -665,12 +672,6 @@ NoStoneReminders("stones: below the stone's level", { class = "WARRIOR", level =
 R("stones: the one you can use already", { class = "WARRIOR", level = 30, equipped = SWORD, bags = Carry({ DENSE, 10 }, { ROUGH, 10 }) },
     { "Apply Rough Sharpening Stone to your weapon" }, { APPLY_DENSE })
 
--- About to run out, while you carry one to renew it
-R("stones: about to run out", { class = "WARRIOR", equipped = SWORD, bags = Carry({ DENSE, 10 }),
-    enchants = { [0] = { { type = TEMPORARY, ms = 45000 } } } }, { "Weapon enchant expires in 45s" }, { APPLY_DENSE })
-NoStoneReminders("stones: running out with none left to renew it", { class = "WARRIOR", equipped = SWORD,
-    enchants = { [0] = { { type = TEMPORARY, ms = 45000 } } } })
-
 -- Dual wielding: both weapons, each with what fits it
 R("stones: both weapons", { class = "ROGUE", equipped = DUAL, bags = Carry({ DENSE, 10 }) }, { "Apply Dense Sharpening Stone to your weapons" })
 R("stones: the off hand", { class = "ROGUE", equipped = DUAL, bags = Carry({ DENSE, 10 }), enchants = STONE_ON },
@@ -681,17 +682,8 @@ R("stones: a sword and a mace, the sword first", { class = "WARRIOR", equipped =
     bags = Carry({ DENSE, 10 }, { WEIGHT, 10 }) }, { "Apply Dense Sharpening Stone to your main hand" })
 R("stones: then the weightstone for the mace", { class = "WARRIOR", equipped = { [16] = 2131, [17] = MACE },
     bags = Carry({ DENSE, 10 }, { WEIGHT, 10 }), enchants = STONE_ON }, { "Apply Dense Weightstone to your off hand" })
-R("stones: the off hand's runs out first", { class = "ROGUE", equipped = DUAL, bags = Carry({ DENSE, 10 }),
-    enchants = { [0] = { { type = TEMPORARY, ms = 50000 } }, [1] = { { type = TEMPORARY, ms = 20000 } } } }, { "Weapon enchant expires in 20s" })
-
--- Running low: at supply time, and only while you carry one that fits
-R("stones: low in town", { class = "WARRIOR", resting = true, equipped = SWORD, bags = Carry({ DENSE, 3 }) }, { "Buy Dense Sharpening Stone (3 left)" })
-R("stones: enough in town", { class = "WARRIOR", resting = true, equipped = SWORD, bags = Carry({ DENSE, 5 }) }, {}, { "Buy Dense Sharpening Stone (5 left)" })
-R("stones: stock only at supply time", { class = "WARRIOR", equipped = SWORD, bags = Carry({ DENSE, 3 }) }, {}, { "Buy Dense Sharpening Stone (3 left)" })
-NoStoneReminders("stones: no stock reminder without any", { class = "WARRIOR", resting = true, equipped = SWORD })
-NoStoneReminders("stones: no stock reminder for one that doesn't fit", { class = "WARRIOR", resting = true, equipped = SWORD, bags = Carry({ WEIGHT, 2 }) })
-R("stones: the one you have fewest of", { class = "WARRIOR", resting = true, equipped = { [16] = 2131, [17] = MACE },
-    bags = Carry({ DENSE, 12 }, { WEIGHT, 2 }) }, { "Buy Dense Weightstone (2 left)" }, { "Buy Dense Sharpening Stone (12 left)" })
+NoStoneReminders("stones: both weapons have one, even running out", { class = "ROGUE", equipped = DUAL, bags = Carry({ DENSE, 10 }),
+    enchants = { [0] = { { type = TEMPORARY, ms = 50000 } }, [1] = { { type = TEMPORARY, ms = 20000 } } } })
 
 do
     -- The best one until you've applied one; then the one you applied last, also after a /reload
@@ -716,11 +708,10 @@ do
     again.__fire("BAG_UPDATE_DELAYED")
     again.Prepped:CheckReminders()
     Check("stones: out of the last one, another one", Has(VisibleReminders(again), "Apply Elemental Sharpening Stone to your weapon"), Shown(again))
-    again.Prepped:SetLowEnabled("general_weapon_enchant", false)
-    S.enchants = { [0] = { { type = TEMPORARY, ms = 45000 } } }
+    S.enchants = STONE_ON
     again.__fire("UNIT_INVENTORY_CHANGED", "player")
     again.Prepped:CheckReminders()
-    Check("stones: no warning before it runs out when turned off", not ShowsRule(again, "general_weapon_enchant"), Shown(again))
+    Check("stones: gone once one is on the weapon", not ShowsRule(again, "general_weapon_enchant"), Shown(again))
 end
 
 do
@@ -747,12 +738,6 @@ do
     Check("debug: stones you can't use or that fit no weapon", DebugValue(low, "Stones and oils in your bags")
         == "Dense Sharpening Stone 12404 x2 (can't use it yet), Rough Sharpening Stone 2862 x1 (fits no weapon)",
         DebugValue(low, "Stones and oils in your bags"))
-    -- Low on stones isn't something to tell the group
-    local group = Setup({ class = "WARRIOR", resting = true, equipped = { [16] = 2131, [1] = 2131 }, headDurability = 47, time = NOW,
-        bags = Carry({ DENSE, 2 }) })
-    pcall(group.SlashCmdList.PREPPED, "debug")
-    Check("stones: not in the group message", DebugValue(group, "Group message when joining") == "[Prepped] you're at 47% durability, remember to repair soon.",
-        DebugValue(group, "Group message when joining"))
 end
 
 ------------------------------------------------------------------------
@@ -2183,12 +2168,8 @@ ClickCase("a stone on the off hand", { class = "ROGUE", equipped = DUAL, bags = 
     "Apply Dense Sharpening Stone to your off hand", "item item=0 3 target-slot=17")
 ClickCase("the weightstone for a mace in the off hand", { class = "WARRIOR", equipped = { [16] = 2131, [17] = MACE },
     bags = Carry({ DENSE, 5 }, { WEIGHT, 5 }), enchants = STONE_ON }, "Apply Dense Weightstone to your off hand", "item item=0 4 target-slot=17")
-ClickCase("renew a stone that runs out", { class = "WARRIOR", equipped = SWORD, bags = Carry({ DENSE, 5 }),
-    enchants = { [0] = { { type = TEMPORARY, ms = 45000 } } } }, "Weapon enchant expires in 45s", "item item=0 3 target-slot=16")
 ClickCase("wizard oil on a staff", { class = "MAGE", equipped = { [16] = STAFF }, bags = Carry({ DENSE, 5 }, { WIZARD_OIL, 2 }) },
     "Apply Brilliant Wizard Oil to your weapon", "item item=0 4 target-slot=16")
-ClickCase("low on stones: nothing to click", { class = "WARRIOR", resting = true, equipped = SWORD, bags = Carry({ DENSE, 3 }) },
-    "Buy Dense Sharpening Stone (3 left)", "nil")
 
 do
     -- Unspent talent points: the click opens the talent window
