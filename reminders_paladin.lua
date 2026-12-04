@@ -147,7 +147,7 @@ Prepped:RegisterModule({
             description = L["In combat, shows a bar while you have no Seal up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
         {
-            id = "paladin_judgement_combat", label = L["Judgement on Target in Combat"], defaultEnabled = false, hasLowWarningToggle = true,
+            id = "paladin_judgement_combat", label = L["Judgement on Target in Combat"], hasLowWarningToggle = true,
             defaultThreshold = 5, range = { 1, 10, 1 },
             description = L["In combat, shows a bar while the enemy you target has none of the Judgements of the Crusader, Light, Wisdom or Justice (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },

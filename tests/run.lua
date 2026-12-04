@@ -1058,10 +1058,7 @@ local function CombatBarCase(bar)
     local env = Mock.BuildEnv(S)
     LoadAddon(env)
     local P, name = env.Prepped, bar.name
-    if bar.target then
-        Check(tag .. "off by default", not P:IsRuleEnabled(bar.ruleId))
-        P:SetRuleEnabled(bar.ruleId, true)
-    end
+    if bar.target then Check(tag .. "on by default", P:IsRuleEnabled(bar.ruleId)) end
     P:CheckReminders()
     local missing, low = BarParts(env, name)
     local root = env["Prepped" .. name .. "Warning"]
@@ -1190,7 +1187,6 @@ do
     -- A warrior with Battle Shout and Sunder Armor on: /prepped combattest shows both
     local env = Mock.BuildEnv({ class = "WARRIOR", spells = { 6673, 7386 }, time = NOW, auraContainers = true })
     LoadAddon(env)
-    env.Prepped:SetRuleEnabled("warrior_sunder_combat", true)
     env.Prepped:CheckReminders()
     pcall(env.SlashCmdList.PREPPED, "combattest")
     Check("combat bars: combattest shows every bar that's on", env.PreppedBattleShoutWarning:GetAlpha() == 1

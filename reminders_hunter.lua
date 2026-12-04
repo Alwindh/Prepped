@@ -135,7 +135,7 @@ Prepped:RegisterModule({
             end,
         },
         {
-            id = "hunter_mark_combat", label = L["Hunter's Mark on Target in Combat"], defaultEnabled = false, hasLowWarningToggle = true,
+            id = "hunter_mark_combat", label = L["Hunter's Mark on Target in Combat"], hasLowWarningToggle = true,
             defaultThreshold = 5, range = { 1, 10, 1 },
             description = L["In combat, shows a bar while the enemy you target has no Hunter's Mark (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
