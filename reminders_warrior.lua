@@ -26,7 +26,7 @@ ns.CombatWarning.New({
     notReadyText = L["The in-combat warning is off, or you don't know the spell yet."],
 })
 
--- Debuffs on your target, from anyone. Off by default: not every warrior uses them.
+-- Debuffs on your target, from anyone.
 local SUNDER_ARMOR = API.SpellFamily("Sunder Armor", { 7386, 7405, 8380, 11596, 11597 }, { class = "WARRIOR" })
 local DEMORALIZING_SHOUT = API.SpellFamily("Demoralizing Shout", { 1160, 6190, 11554, 11555, 11556 }, { class = "WARRIOR" })
 ns.CombatWarning.TargetDebuff("SunderArmor", "warrior_sunder_combat", "WARRIOR", SUNDER_ARMOR, "sunderPosition", 110, "Sunder Armor warning")
@@ -67,12 +67,12 @@ Prepped:RegisterModule({
             description = L["In combat, shows a bar while you have no Battle Shout on you. Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
         {
-            id = "warrior_sunder_combat", label = L["Sunder Armor on Target in Combat"], defaultEnabled = false, hasLowWarningToggle = true,
+            id = "warrior_sunder_combat", label = L["Sunder Armor on Target in Combat"], hasLowWarningToggle = true,
             defaultThreshold = 5, range = { 1, 10, 1 },
             description = L["In combat, shows a bar while the enemy you target has no Sunder Armor (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
         {
-            id = "warrior_demo_shout_combat", label = L["Demoralizing Shout on Target in Combat"], defaultEnabled = false, hasLowWarningToggle = true,
+            id = "warrior_demo_shout_combat", label = L["Demoralizing Shout on Target in Combat"], hasLowWarningToggle = true,
             defaultThreshold = 5, range = { 1, 10, 1 },
             description = L["In combat, shows a bar while the enemy you target has no Demoralizing Shout (from anyone). Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
