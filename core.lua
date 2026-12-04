@@ -563,8 +563,7 @@ end
 -- for Prepped: no supply reminders, and the "not resting" reminders still show.
 -- Spotted by its buff, or by using it (until you stop being rested).
 -- Its Forever spell ID isn't known yet, so this matches the English name only.
-local SLEEPING_BAG = API.SpellFamily("Cozy Sleeping Bag", {}, { aura = true, englishNames = { "Cozy Sleeping Bag" } })
-local IsSleepingBag = API.Matcher(SLEEPING_BAG)
+local IsSleepingBag = API.Matcher(API.SLEEPING_BAG)
 local SLEEPING_BAG_GRACE = 60 -- seconds from using the bag to becoming rested
 
 -- UNIT_SPELLCAST_SUCCEEDED: rules with rememberCasts = family (any table with

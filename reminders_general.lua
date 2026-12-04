@@ -12,6 +12,7 @@ local IsFoodBuff = API.Matcher(API.WELL_FED)
 -- Sitting at a camp for a minute combines the buffs of its objects into "Camp Benefits" (1 hour).
 local CAMP_BENEFITS = API.SpellFamily("Camp Benefits", { 1229741 }, { aura = true })
 local IsCampBuff = API.Matcher(CAMP_BENEFITS)
+local IsWellRested = API.Matcher(API.WELL_RESTED)
 
 local WELL_FED_SPELL = 1248406
 local CAMP_BENEFITS_SPELL = 1229741
@@ -62,6 +63,11 @@ end
 local function CheckLevelingBuff(rule, matcher, spellID, fallbackName)
     if not API.IsLeveling() or UnitLevel("player") < LEVELING_BUFF_MIN_LEVEL then return nil end
     return Prepped:CheckTimedBuff(rule, matcher, C_Spell.GetSpellName(spellID) or fallbackName)
+end
+
+-- The Cozy Sleeping Bag in your bags: count, bag, slot, itemID.
+local function FindSleepingBag()
+    return API.CountBagItemsWhere("sleepingBag", API.IsSleepingBagItem)
 end
 
 -- The talent window, wherever this client has it.
@@ -152,6 +158,28 @@ Prepped:RegisterModule({
             icon = function() return API.GetSpellIcon(CAMP_BENEFITS_SPELL) end,
             check = function(rule)
                 return CheckLevelingBuff(rule, IsCampBuff, CAMP_BENEFITS_SPELL, "Camp Benefits")
+            end,
+        },
+        {
+            id = "general_sleeping_bag", label = L["Use Sleeping Bag"], hasLowWarningToggle = true, defaultThreshold = 300, range = { 0, 600, 10 },
+            description = L["While leveling (from level 10), reminds you to rest in your Cozy Sleeping Bag when you carry one, it's ready and you don't have Well-Rested (up to 3% experience), when you're not resting, in combat or mounted. Clicking it uses the bag."],
+            adventuring = true, outOfCombat = true, noTravel = true,
+            icon = function()
+                local _, _, _, itemID = FindSleepingBag()
+                return itemID and API.GetItemIcon(itemID) or nil
+            end,
+            check = function(rule)
+                if not API.IsLeveling() or UnitLevel("player") < LEVELING_BUFF_MIN_LEVEL then return nil end
+                local count, _, _, itemID = FindSleepingBag()
+                if count == 0 or API.IsItemOnCooldown(itemID) then return nil end
+                if API.FindPlayerBuff(IsWellRested) == "missing" then
+                    return format(L["Use %s"], API.GetItemName(itemID, "Cozy Sleeping Bag"))
+                end
+                return Prepped:CheckTimedBuff(rule, IsWellRested, nil)
+            end,
+            action = function()
+                local count, bag, slot, itemID = FindSleepingBag()
+                return count > 0 and Action.UseItem(bag, slot, itemID) or nil
             end,
         },
         {

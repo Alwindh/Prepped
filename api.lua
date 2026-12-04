@@ -866,6 +866,30 @@ local function ItemUseKind(itemID)
     return kind
 end
 
+-- The Cozy Sleeping Bag: what using it casts, and the buff it gives (Well-Rested,
+-- up to 3% experience). Their Forever IDs aren't known yet, so these match the
+-- English names only.
+API.SLEEPING_BAG = API.SpellFamily("Cozy Sleeping Bag", {}, { aura = true, englishNames = { "Cozy Sleeping Bag" } })
+API.WELL_RESTED = API.SpellFamily("Well-Rested", {}, { aura = true, englishNames = { "Well-Rested" } })
+
+-- The sleeping bag item: by what using it casts, or by its name.
+function API.IsSleepingBagItem(itemID)
+    local spellName, spellID = C_Item.GetItemSpell(itemID)
+    if (spellName ~= nil or spellID ~= nil) and API.FamilyMatches(API.SLEEPING_BAG, spellName, spellID) then return true end
+    local name = C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID)
+    return name ~= nil and API.FamilyMatches(API.SLEEPING_BAG, name, nil)
+end
+
+-- Whether an item is cooling down (longer than the global cooldown).
+-- Unknown (no API, hidden answer) counts as ready.
+function API.IsItemOnCooldown(itemID)
+    local getCooldown = C_Container.GetItemCooldown
+    if not getCooldown then return false end
+    local ok, start, duration = pcall(getCooldown, itemID)
+    if not ok or IsSecret(start) or IsSecret(duration) or not start or not duration then return false end
+    return start > 0 and duration > 1.5 and start + duration > GetTime()
+end
+
 function API.IsDrinkItem(itemID) return ItemUseKind(itemID) == "drink" end
 function API.IsFoodItem(itemID) return ItemUseKind(itemID) == "food" end
 
