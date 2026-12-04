@@ -438,6 +438,22 @@ function API.ListPlayerBuffs()
     return list
 end
 
+-- Debuffs on your target as { name =, spellId = }, for /prepped debug (nil
+-- without a target or while aura data is hidden).
+function API.ListTargetDebuffs()
+    if not UnitExists("target") or API.AreAurasRestricted() then return nil end
+    local list = {}
+    for index = 1, MAX_AURAS do
+        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "target", index, "HARMFUL")
+        if not ok then return nil end
+        if not aura then break end
+        if canaccesstable and not canaccesstable(aura) then return nil end
+        if IsSecret(aura.spellId) or IsSecret(aura.name) then return nil end
+        list[#list + 1] = { name = aura.name, spellId = aura.spellId }
+    end
+    return list
+end
+
 ------------------------------------------------------------------------
 -- Minimap tracking (Find Herbs, Find Minerals, Sense Undead, ...)
 ------------------------------------------------------------------------
