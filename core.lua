@@ -143,7 +143,7 @@ Prepped:RegisterRules("General", {
 --     profiles = { ["Name - Realm"] = profile },
 --     appearance = { fontSize, minWidth, fontColor = { r, g, b }, bgColor = { r, g, b, a },
 --                    showIcons, growUp, clickable, position = { x, y },  -- these four: nil = default
---                    sealPosition, shoutPosition, sliceAndDicePosition = { x, y } },  -- in-combat bars (combat_warning.lua)
+--                    sealPosition, shoutPosition, sliceAndDicePosition, shieldPosition = { x, y } },  -- in-combat bars (combat_warning.lua)
 --     characters = { ["Name - Realm"] = { snoozed = { [ruleId] = until }, lastSpell = { [ruleId] = spellID } } },
 -- }
 -- profile = { enabledRules = {}, enabledLowRules = {}, thresholds = {} } holds only
@@ -197,7 +197,7 @@ local function RepairAppearance(settings)
     for key in pairs(DISPLAY_DEFAULTS) do
         if app[key] ~= nil and type(app[key]) ~= "boolean" then app[key] = nil end
     end
-    for _, key in ipairs({ "position", "sealPosition", "shoutPosition", "sliceAndDicePosition" }) do
+    for _, key in ipairs({ "position", "sealPosition", "shoutPosition", "sliceAndDicePosition", "shieldPosition" }) do
         local position = app[key]
         if position ~= nil and (type(position) ~= "table" or type(position.x) ~= "number" or type(position.y) ~= "number") then
             app[key] = nil

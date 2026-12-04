@@ -383,4 +383,6 @@ ns.AddTranslations("esES", {
     ["This client can't draw buffs for add-ons, so there's no in-combat warning."] = "Este cliente no puede mostrar beneficios para add-ons, así que no hay aviso de combate.",
     ["Your class has no in-combat warning."] = "Tu clase no tiene aviso de combate.",
     ["show your in-combat warning for 20 seconds"] = "mostrar tu aviso de combate durante 20 segundos",
+    ["Lightning Shield Warning in Combat"] = "Aviso de Escudo de relámpagos en combate",
+    ["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."] = "En combate, muestra una barra mientras no tengas Escudo de relámpagos (o Escudo de agua) activo, por ejemplo cuando se agotan sus cargas. Muévela con /prepped move; /prepped combattest la muestra durante 20 segundos.",
 })

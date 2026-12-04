@@ -1,5 +1,6 @@
 -- reminders_shaman.lua
--- Shaman reminders: totem items, Lightning or Water Shield, weapon imbues and reagents.
+-- Shaman reminders: totem items, Lightning or Water Shield (also in combat, drawn
+-- by the game, see combat_warning.lua), weapon imbues and reagents.
 
 local _, ns = ...
 local API, L, Action = ns.API, ns.L, ns.Action
@@ -28,6 +29,18 @@ end
 API.SpellFamily("Weapon imbues", ALL_IMBUES, { class = "SHAMAN" }) -- listed for /prepped debug
 
 local IsShield = API.Matcher(SHIELDS)
+
+-- Either shield counts; the texts name the one you had up last.
+ns.CombatWarning.New({
+    name = "Shield", ruleId = "shaman_shield_combat", class = "SHAMAN", family = SHIELDS,
+    positionKey = "shieldPosition", defaultPosition = { x = 0, y = 150 },
+    texts = function()
+        local name = Prepped:ChooseSpell(Prepped:GetRule("shaman_shield_buff")) or C_Spell.GetSpellName(LIGHTNING_SHIELD[1]) or "Lightning Shield"
+        return format(L["Missing %s"], name), format(L["%s running out"], name), format(L["%s warning (only in combat)"], name)
+    end,
+    debugLabel = "Shield warning",
+    notReadyText = L["The in-combat warning is off, or you don't know the spell yet."],
+})
 
 -- Totems still need their element's totem item in your bags in Forever
 -- (quest rewards at level 4, 10, 20 and 30). An element counts once you know
@@ -124,6 +137,12 @@ Prepped:RegisterModule({
                 return Prepped:CheckTimedBuff(rule, IsShield, name), nil, API.GetSpellIcon(spellID)
             end,
             action = function(rule) return Action.Cast(select(2, Prepped:ChooseSpell(rule))) end,
+        },
+        {
+            -- No check: drawn by the game in combat (combat_warning.lua)
+            id = "shaman_shield_combat", label = L["Lightning Shield Warning in Combat"], hasLowWarningToggle = true,
+            defaultThreshold = 5, range = { 1, 10, 1 },
+            description = L["In combat, shows a bar while you have no Lightning Shield (or Water Shield) up, for example once its charges are used up. Move it with /prepped move; /prepped combattest shows it for 20 seconds."],
         },
         {
             -- Enhancement (or still leveling) only; both weapons when dual wielding.
