@@ -867,10 +867,10 @@ local function ItemUseKind(itemID)
 end
 
 -- The Cozy Sleeping Bag: what using it casts, and the buff it gives (Well-Rested,
--- up to 3% experience). Their Forever IDs aren't known yet, so these match the
--- English names only.
+-- up to 3% experience). The bag's Forever ID isn't known yet, so it matches the
+-- English name only.
 API.SLEEPING_BAG = API.SpellFamily("Cozy Sleeping Bag", {}, { aura = true, englishNames = { "Cozy Sleeping Bag" } })
-API.WELL_RESTED = API.SpellFamily("Well-Rested", {}, { aura = true, englishNames = { "Well-Rested" } })
+API.WELL_RESTED = API.SpellFamily("Well-Rested", { 429959 }, { aura = true })
 
 -- The sleeping bag item: by what using it casts, or by its name.
 function API.IsSleepingBagItem(itemID)
