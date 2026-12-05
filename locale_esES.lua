@@ -366,7 +366,7 @@ ns.AddTranslations("esES", {
     -- Tracking
     ["Tracking"] = "Rastreo",
     ["Missing Tracking"] = "Falta el rastreo",
-    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Fuera de combate y sin descansar, te recuerda activar un rastreo cuando conoces alguno (hierbas, minerales, tesoros, no-muertos, demonios, o humanoides en forma felina) y no hay ninguno activo. Los rastreos de cazador no cuentan. Al hacer clic se activa el último que usaste.",
+    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, undead, demons, or humanoids in Cat Form) and none is on, and Find Treasure when it's off. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Fuera de combate y sin descansar, te recuerda activar un rastreo cuando conoces alguno (hierbas, minerales, no-muertos, demonios, o humanoides en forma felina) y no hay ninguno activo, y Buscar tesoros cuando está desactivado. Los rastreos de cazador no cuentan. Al hacer clic se activa el último que usaste.",
     -- In-combat bars (Seal, Battle Shout, Slice and Dice)
     ["%s running out"] = "%s a punto de acabar",
     ["%s warning (only in combat)"] = "Aviso de %s (solo en combate)",

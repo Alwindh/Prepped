@@ -366,7 +366,7 @@ ns.AddTranslations("deDE", {
     -- Tracking
     ["Tracking"] = "Aufspüren",
     ["Missing Tracking"] = "Fehlende Aufspürung",
-    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Erinnert dich außerhalb des Kampfes und unterwegs daran, eine Aufspürung einzuschalten, wenn du eine kennst (Kräuter, Mineralien, Schätze, Untote, Dämonen oder Humanoide in Katzengestalt) und keine aktiv ist. Aufspürungen von Jägern zählen nicht. Ein Klick schaltet die zuletzt benutzte ein.",
+    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, undead, demons, or humanoids in Cat Form) and none is on, and Find Treasure when it's off. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Erinnert dich außerhalb des Kampfes und unterwegs daran, eine Aufspürung einzuschalten, wenn du eine kennst (Kräuter, Mineralien, Untote, Dämonen oder Humanoide in Katzengestalt) und keine aktiv ist, sowie an Schatzsuche, wenn sie aus ist. Aufspürungen von Jägern zählen nicht. Ein Klick schaltet die zuletzt benutzte ein.",
     -- In-combat bars (Seal, Battle Shout, Slice and Dice)
     ["%s running out"] = "%s läuft aus",
     ["%s warning (only in combat)"] = "%s-Warnung (nur im Kampf)",
