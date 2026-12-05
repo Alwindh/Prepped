@@ -388,9 +388,9 @@ R("tracking: dwarf finds treasure", { class = "PRIEST", spells = { 2481 } }, { "
 R("tracking: druid humanoids only in cat form", { class = "DRUID", spells = { 5225 } }, {}, { "Missing Track Humanoids" })
 R("tracking: druid in cat form", { class = "DRUID", spells = { 5225 }, form = 1 }, { "Missing Track Humanoids" })
 R("tracking: not while resting", { class = "WARRIOR", spells = { 2383 }, resting = true }, {}, { "Missing Find Herbs" })
--- Use the sleeping bag while leveling (English names only, like the bag itself)
+-- Use the sleeping bag while leveling (the bag item is found by English name only)
 do
-    local BAG_ITEM, WELL_RESTED = 900020, 9900002
+    local BAG_ITEM, WELL_RESTED = 900020, 429959
     local SB = { { bag = 0, slot = 2, itemID = BAG_ITEM, count = 1 } }
     local USE = "Use Cozy Sleeping Bag"
     local env = Run("sleeping bag: reminded when carried", { class = "WARRIOR", level = 30, bags = SB, buffs = {} }, { USE })
