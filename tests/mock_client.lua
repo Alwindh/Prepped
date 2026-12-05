@@ -43,8 +43,9 @@
 --   shift                    Shift is held down
 --   target                   { dead, friendly, health, debuffs = { spellID, ... } }: what you have
 --                            targeted (nil: nothing)
---   tracking                 spell ID of the tracking that's on (the minimap's tracking list
---                            holds the learned tracking spells and the town services)
+--   tracking                 spell ID of the tracking that's on, or a list of them (Forever lets
+--                            several be on; the minimap's tracking list holds the learned
+--                            tracking spells and the town services)
 --   trackingAPI              "texture": the client only has GetTrackingTexture; "none": neither
 
 local Mock = {
@@ -799,6 +800,13 @@ function Mock.BuildEnv(S)
     for _, id in ipairs(TRACKING_SPELLS) do
         if known[id] then trackingList[#trackingList + 1] = { name = SpellName(id), texture = "spellicon:" .. id, type = "spell", spellID = id } end
     end
+    local function TrackingOn(id)
+        if type(S.tracking) == "table" then
+            for _, on in ipairs(S.tracking) do if on == id then return true end end
+            return false
+        end
+        return id == S.tracking
+    end
     if S.trackingAPI == nil then
         env.C_Minimap = {
             GetNumTrackingTypes = function() return #trackingList end,
@@ -806,7 +814,7 @@ function Mock.BuildEnv(S)
                 local entry = trackingList[index]
                 if not entry then return nil end
                 return { name = entry.name, texture = entry.texture, type = entry.type, subType = entry.subType or -1,
-                    spellID = entry.spellID, active = entry.spellID ~= nil and entry.spellID == S.tracking }
+                    spellID = entry.spellID, active = entry.spellID ~= nil and TrackingOn(entry.spellID) }
             end,
         }
     elseif S.trackingAPI == "texture" then
