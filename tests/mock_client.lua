@@ -79,6 +79,7 @@ def("Well Fed", 1248406, 19705, 19706, 19708, 19709, 19710, 19711, 24799) -- 124
 def("Camp Benefits", 1229741)
 def("Cozy Sleeping Bag", 9900001) -- made-up IDs: Forever's aren't known, Prepped matches the names
 def("Well-Rested", 429959)
+def("Sleeping Bag Rest", 9900002) -- made up: a use spell named unlike the bag
 -- Tracking
 def("Find Herbs", 2383); def("Find Minerals", 2580); def("Find Treasure", 2481)
 def("Sense Undead", 5502); def("Sense Demons", 5500); def("Track Humanoids", 5225)
@@ -204,6 +205,7 @@ local ITEMS = {
     [1251] = { name = "Linen Bandage", classID = 0, subClassID = 7 },
     [6948] = { name = "Hearthstone", classID = 15, subClassID = 0 },
     [900020] = { name = "Cozy Sleeping Bag", classID = 15, subClassID = 0, spell = 9900001 }, -- made-up ID
+    [900021] = { name = "Cozy Sleeping Bag", classID = 15, subClassID = 0, spell = 9900002 }, -- made up: another use spell name
     -- Reagents
     [17020] = { name = "Arcane Powder" }, [17031] = { name = "Rune of Teleportation" }, [17032] = { name = "Rune of Portals" },
     [17030] = { name = "Ankh" }, [17058] = { name = "Fish Oil" }, [17057] = { name = "Shiny Fish Scales" },
