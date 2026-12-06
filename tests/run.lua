@@ -444,6 +444,31 @@ do
     shown = VisibleReminders(env)
     Check("sleeping bag left, then an inn: supply reminders", Has(shown, "Buy food (5 left)"), table.concat(shown, " | "))
     Check("sleeping bag: no Lua errors", #env.__errors == 0, table.concat(env.__errors, " || "))
+
+    -- Its use spell named unlike the bag: still spotted, by the bag in your bags.
+    local BAG2 = { { bag = 0, slot = 1, itemID = 117, count = 5 }, { bag = 0, slot = 2, itemID = 900021, count = 1 } }
+    S = { class = "WARRIOR", level = 30, resting = false, bags = BAG2, time = NOW }
+    env = Setup(S)
+    env.__fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 9900002)
+    S.resting = true
+    env.__fire("PLAYER_UPDATE_RESTING")
+    env.Prepped:CheckReminders()
+    shown = VisibleReminders(env)
+    Check("sleeping bag, other use spell name: no supply reminders", not Has(shown, "Buy food (5 left)"), table.concat(shown, " | "))
+
+    -- After a /reload in the bag: its cooldown just started.
+    local SBJ = { { bag = 0, slot = 1, itemID = 117, count = 5 }, { bag = 0, slot = 2, itemID = 900020, count = 1 } }
+    Run("sleeping bag: after a reload, by its cooldown", { class = "WARRIOR", level = 30, resting = true, bags = SBJ, itemCooldowns = { [900020] = 1200 } },
+        {}, { "Buy food (5 left)" })
+    S = { class = "WARRIOR", level = 30, resting = false, bags = SBJ, itemCooldowns = { [900020] = 1200 }, time = NOW }
+    env = Setup(S)
+    S.time = NOW + 5
+    env.__fire("PLAYER_UPDATE_RESTING") -- not rested since the bag's cooldown started
+    S.resting = true -- walked into an inn
+    env.__fire("PLAYER_UPDATE_RESTING")
+    env.Prepped:CheckReminders()
+    shown = VisibleReminders(env)
+    Check("sleeping bag on cooldown, then an inn: supply reminders", Has(shown, "Buy food (5 left)"), table.concat(shown, " | "))
 end
 R("tracking: not in combat", { class = "WARRIOR", spells = { 2383 }, inCombat = true }, {}, { "Missing Find Herbs" })
 R("tracking: older client (tracking texture)", { class = "WARRIOR", spells = { 2383 }, trackingAPI = "texture" }, { "Missing Find Herbs" })
@@ -630,8 +655,10 @@ R("mage: conjure water in town too", { class = "MAGE", spells = { 5504 }, restin
 R("mage: not in combat", { class = "MAGE", spells = { 5504 }, inCombat = true, bags = WATER3 }, {}, { "Conjure water (3 left)" })
 R("mage: conjure food", { class = "MAGE", spells = { 587 }, bags = { { bag = 0, slot = 1, itemID = 5349, count = 2 } } },
     { "Conjure food (2 left)" }, { "Conjure water (0 left)" })
-R("mage: enough water", { class = "MAGE", spells = { 5504 }, bags = { { bag = 0, slot = 1, itemID = 5350, count = 40 } } },
-    {}, { "Conjure water (40 left)" })
+R("mage: enough water", { class = "MAGE", spells = { 5504 }, bags = { { bag = 0, slot = 1, itemID = 5350, count = 5 } } },
+    {}, { "Conjure water (5 left)" })
+R("mage: enough food", { class = "MAGE", spells = { 587 }, bags = { { bag = 0, slot = 1, itemID = 5349, count = 5 } } },
+    {}, { "Conjure food (5 left)" })
 
 -- Pet taunts on autocast in dungeon and raid groups
 local GROWL_ON = { { spellID = 17253, autocast = true }, { spellID = 14921, autocast = true } }

@@ -918,6 +918,25 @@ function API.IsItemOnCooldown(itemID)
     return start > 0 and duration > 1.5 and start + duration > GetTime()
 end
 
+-- When an item's cooldown (longer than the global cooldown) started, in GetTime()
+-- seconds; nil when it's ready or the client won't say.
+function API.GetItemCooldownStart(itemID)
+    local getCooldown = C_Container.GetItemCooldown
+    if not getCooldown then return nil end
+    local ok, start, duration = pcall(getCooldown, itemID)
+    if not ok or IsSecret(start) or IsSecret(duration) or not start or not duration then return nil end
+    if start > 0 and duration > 1.5 and start + duration > GetTime() then return start end
+    return nil
+end
+
+-- The sleeping bag in your bags: its itemID and the spell using it casts.
+function API.FindSleepingBag()
+    local count, _, _, itemID = API.CountBagItemsWhere("sleepingBag", API.IsSleepingBagItem)
+    if count == 0 or not itemID then return nil end
+    local _, spellID = C_Item.GetItemSpell(itemID)
+    return itemID, spellID
+end
+
 function API.IsDrinkItem(itemID) return ItemUseKind(itemID) == "drink" end
 function API.IsFoodItem(itemID) return ItemUseKind(itemID) == "food" end
 
