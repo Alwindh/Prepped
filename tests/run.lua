@@ -378,10 +378,18 @@ R("druid: resting, reagents for highest ranks", { class = "DRUID", spells = { 20
     { "Buy Ironwood Seed (2 left)", "Buy Wild Thornroot (3 left)" }, { "Missing Mark of the Wild" })
 -- Tracking (every class; Hunter tracking alone never reminds)
 R("tracking: herbalist without tracking", { class = "WARRIOR", spells = { 2383 } }, { "Missing Find Herbs" })
-R("tracking: herbs on", { class = "WARRIOR", spells = { 2383, 2580 }, tracking = 2580 }, {}, { "Missing Find Herbs", "Missing Find Minerals" })
+R("tracking: minerals on, herbs off", { class = "WARRIOR", spells = { 2383, 2580 }, tracking = 2580 }, {}, { "Missing Find Herbs", "Missing Find Minerals" })
+R("tracking: both on", { class = "WARRIOR", spells = { 2383, 2580 }, tracking = { 2383, 2580 } }, {}, { "Missing Find Herbs", "Missing Find Minerals" })
+R("tracking: dwarf miner with treasure on", { class = "WARRIOR", spells = { 2580, 2481 }, tracking = 2481 }, { "Missing Find Minerals" }, { "Missing Find Treasure" })
+R("tracking: older client, any tracking counts", { class = "WARRIOR", spells = { 2580, 2481 }, trackingAPI = "texture", tracking = 2481 },
+    {}, { "Missing Find Minerals", "Missing Find Treasure" })
+R("tracking: dwarf miner with minerals on", { class = "WARRIOR", spells = { 2580, 2481 }, tracking = 2580 }, { "Missing Find Treasure" }, { "Missing Find Minerals" })
+R("tracking: dwarf miner with both on", { class = "WARRIOR", spells = { 2580, 2481 }, tracking = { 2580, 2481 } }, {}, { "Missing Find Minerals", "Missing Find Treasure" })
 R("tracking: hunter tracking alone", { class = "HUNTER", spells = { 1494, 13165 }, buffs = { { spellId = 13165 } } }, {}, { "Missing Track Beasts" })
 R("tracking: hunter tracking on counts", { class = "HUNTER", spells = { 1494, 2580, 13165 }, buffs = { { spellId = 13165 } }, tracking = 1494 },
     {}, { "Missing Find Minerals" })
+R("tracking: older client, hunter tracking counts", { class = "HUNTER", spells = { 1494, 2580, 13165 }, buffs = { { spellId = 13165 } },
+    trackingAPI = "texture", tracking = 1494 }, {}, { "Missing Find Minerals" })
 R("tracking: hunter miner, nothing on", { class = "HUNTER", spells = { 1494, 2580, 13165 }, buffs = { { spellId = 13165 } } }, { "Missing Find Minerals" })
 R("tracking: paladin senses undead", { class = "PALADIN", spells = { 5502 } }, { "Missing Sense Undead" })
 R("tracking: dwarf finds treasure", { class = "PRIEST", spells = { 2481 } }, { "Missing Find Treasure" })
@@ -2203,6 +2211,7 @@ ClickCase("conjure water", { class = "MAGE", spells = { 5504, 5505 } }, "Conjure
 ClickCase("Fortitude on you", { class = "PRIEST", spells = { 1243 } }, "Missing Power Word: Fortitude", "spell spell=Power Word: Fortitude unit=player")
 ClickCase("Mark of the Wild on you", { class = "DRUID", spells = { 1126 } }, "Missing Mark of the Wild", "spell spell=Mark of the Wild unit=player")
 ClickCase("tracking: the first you know", { class = "WARRIOR", spells = { 2383, 2580 } }, "Missing Find Herbs", "spell spell=Find Herbs")
+ClickCase("tracking: minerals next to treasure", { class = "WARRIOR", spells = { 2580, 2481 }, tracking = 2481 }, "Missing Find Minerals", "spell spell=Find Minerals")
 ClickCase("tracking: the one you had on last", { class = "WARRIOR", spells = { 2383, 2580 } }, "Missing Find Minerals", "spell spell=Find Minerals",
     function(env, S) S.tracking = 2580; env.Prepped:CheckReminders(); S.tracking = nil; env.__fire("MINIMAP_UPDATE_TRACKING"); env.__tick(0.3) end)
 ClickCase("tracking: the one you cast last", { class = "WARRIOR", spells = { 2383, 2580 } }, "Missing Find Minerals", "spell spell=Find Minerals",

@@ -476,6 +476,34 @@ local function ReadTrackingInfo(index)
     return active, texture ~= nil, info, nil -- name, texture, active, ...
 end
 
+-- Forever lets several tracking spells be on at once (Find Minerals with Find
+-- Treasure). Returns one of:
+--   "list", on, count         on[spellID] and on[name] are true for each spell that's on;
+--                             count is how many are on
+--   "single", isOn            the client only says whether any tracking is on
+--   "unknown"                 this client doesn't say (or hides it right now)
+function API.GetActiveTracking()
+    if C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo then
+        local ok, count = pcall(C_Minimap.GetNumTrackingTypes)
+        if ok and type(count) == "number" and not IsSecret(count) then
+            local on, onCount = {}, 0
+            for index = 1, count do
+                local active, isSpell, name, spellID = ReadTrackingInfo(index)
+                if active == "secret" or IsSecret(active) then return "unknown" end
+                if active == true and isSpell then
+                    onCount = onCount + 1
+                    if name ~= nil and not IsSecret(name) then on[name] = true end
+                    if spellID ~= nil and not IsSecret(spellID) then on[spellID] = true end
+                end
+            end
+            return "list", on, onCount
+        end
+    end
+    local state = API.GetTrackingState()
+    if state == "unknown" then return "unknown" end
+    return "single", state == "active"
+end
+
 function API.GetTrackingState()
     if C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo then
         local ok, count = pcall(C_Minimap.GetNumTrackingTypes)

@@ -366,7 +366,7 @@ ns.AddTranslations("frFR", {
     -- Tracking
     ["Tracking"] = "Pistage",
     ["Missing Tracking"] = "Pistage manquant",
-    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Hors combat et hors repos, vous rappelle d'activer un pistage quand vous en connaissez un (herbes, minerais, trésors, morts-vivants, démons, ou humanoïdes en forme de félin) et qu'aucun n'est actif. Les pistages de chasseur ne comptent pas. Un clic active celui que vous avez utilisé en dernier.",
+    ["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, undead, demons, or humanoids in Cat Form) and none is on, and Find Treasure when it's off. Hunter tracking doesn't count. Clicking it turns on the one you used last."] = "Hors combat et hors repos, vous rappelle d'activer un pistage quand vous en connaissez un (herbes, minerais, morts-vivants, démons, ou humanoïdes en forme de félin) et qu'aucun n'est actif, ainsi que Découverte de trésors quand elle est désactivée. Les pistages de chasseur ne comptent pas. Un clic active celui que vous avez utilisé en dernier.",
     -- In-combat bars (Seal, Battle Shout, Slice and Dice)
     ["%s running out"] = "%s bientôt terminé",
     ["%s warning (only in combat)"] = "Alerte %s (en combat uniquement)",

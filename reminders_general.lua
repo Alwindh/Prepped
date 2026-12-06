@@ -50,6 +50,36 @@ local function ChooseTracking(choices)
     return choices[1]
 end
 
+-- The tracking spells you know that need turning on, or nil when none does.
+-- Forever lets racial Find Treasure be on next to another tracking; the others
+-- (Hunter tracking too) replace each other, so any one of them on is enough.
+-- Clients that only say whether any tracking is on: any tracking is enough.
+local function MissingTracking(rule)
+    local choices = TrackingChoices()
+    if #choices == 0 then return nil end
+    local state, on, onCount = API.GetActiveTracking()
+    if state == "single" then
+        if on then return nil end
+        return choices
+    end
+    if state ~= "list" then return nil end
+    local function IsOn(spellID) return on[spellID] or on[C_Spell.GetSpellName(spellID) or false] end
+    local treasureOn = IsOn(FIND_TREASURE)
+    local otherOn = onCount > (treasureOn and 1 or 0)
+    local missing = {}
+    for _, spellID in ipairs(choices) do
+        if spellID == FIND_TREASURE then
+            if not treasureOn then missing[#missing + 1] = spellID end
+        elseif IsOn(spellID) then
+            if rule then Prepped:RememberSpell(rule, spellID) end
+        elseif not otherOn then
+            missing[#missing + 1] = spellID
+        end
+    end
+    if #missing == 0 then return nil end
+    return missing
+end
+
 -- Water and food: items whose use effect is the "Drink" / "Food" spell (any
 -- client language), counted once per change of the bags.
 function ns.CountWater() return (API.CountBagItemsWhere("water", API.IsDrinkItem)) end
@@ -214,26 +244,20 @@ Prepped:RegisterModule({
         },
         {
             -- Hunter tracking doesn't count as a reason to remind (it does count as
-            -- tracking being on). Only one tracking can be on at a time.
+            -- tracking being on). Find Treasure is reminded on its own (see MissingTracking).
             id = "general_tracking", label = L["Missing Tracking"],
-            description = L["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, treasure, undead, demons, or humanoids in Cat Form) and none is on. Hunter tracking doesn't count. Clicking it turns on the one you used last."],
+            description = L["Out of combat and not resting, reminds you to turn on tracking when you know a tracking ability (herbs, minerals, undead, demons, or humanoids in Cat Form) and none is on, and Find Treasure when it's off. Hunter tracking doesn't count. Clicking it turns on the one you used last."],
             adventuring = true, outOfCombat = true,
             rememberCasts = TRACKING,
             check = function(rule)
-                local choices = TrackingChoices()
-                if #choices == 0 then return nil end
-                local state, _, activeSpellID = API.GetTrackingState()
-                if state == "active" then
-                    if activeSpellID and TRACKING.idSet[activeSpellID] then Prepped:RememberSpell(rule, activeSpellID) end
-                    return nil
-                end
-                if state ~= "none" then return nil end
+                local choices = MissingTracking(rule)
+                if not choices then return nil end
                 local spellID = ChooseTracking(choices)
                 return format(L["Missing %s"], C_Spell.GetSpellName(spellID) or "?"), nil, API.GetSpellIcon(spellID)
             end,
-            action = function()
-                local choices = TrackingChoices()
-                if #choices == 0 then return nil end
+            action = function(rule)
+                local choices = MissingTracking(rule)
+                if not choices then return nil end
                 return Action.Cast(ChooseTracking(choices))
             end,
         },
