@@ -87,14 +87,14 @@ Prepped:RegisterModule({
             action = function() return Action.Cast(API.BestKnownSpell(CONJURE_MANA_GEM.ids) or API.BestKnownFamilySpell(CONJURE_MANA_GEM)) end,
         },
         {
-            id = "mage_conjure_water", label = L["Conjure Water"], defaultThreshold = 20, unit = "count", range = { 0, 100, 5 },
+            id = "mage_conjure_water", label = L["Conjure Water"], defaultThreshold = 5, unit = "count", range = { 0, 100, 5 },
             description = L["Out of combat, reminds you to conjure water when you have less than this."],
             outOfCombat = true, noTravel = true,
             check = function(rule) return CheckConjured(rule, CONJURE_WATER, ns.CountWater(), L["water"]) end,
             action = function() return Action.Cast(API.BestKnownFamilySpell(CONJURE_WATER)) end,
         },
         {
-            id = "mage_conjure_food", label = L["Conjure Food"], defaultThreshold = 10, unit = "count", range = { 0, 100, 5 },
+            id = "mage_conjure_food", label = L["Conjure Food"], defaultThreshold = 5, unit = "count", range = { 0, 100, 5 },
             description = L["Out of combat, reminds you to conjure food when you have less than this."],
             outOfCombat = true, noTravel = true,
             check = function(rule) return CheckConjured(rule, CONJURE_FOOD, ns.CountFood(), L["food"]) end,

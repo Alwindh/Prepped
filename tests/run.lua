@@ -655,8 +655,10 @@ R("mage: conjure water in town too", { class = "MAGE", spells = { 5504 }, restin
 R("mage: not in combat", { class = "MAGE", spells = { 5504 }, inCombat = true, bags = WATER3 }, {}, { "Conjure water (3 left)" })
 R("mage: conjure food", { class = "MAGE", spells = { 587 }, bags = { { bag = 0, slot = 1, itemID = 5349, count = 2 } } },
     { "Conjure food (2 left)" }, { "Conjure water (0 left)" })
-R("mage: enough water", { class = "MAGE", spells = { 5504 }, bags = { { bag = 0, slot = 1, itemID = 5350, count = 40 } } },
-    {}, { "Conjure water (40 left)" })
+R("mage: enough water", { class = "MAGE", spells = { 5504 }, bags = { { bag = 0, slot = 1, itemID = 5350, count = 5 } } },
+    {}, { "Conjure water (5 left)" })
+R("mage: enough food", { class = "MAGE", spells = { 587 }, bags = { { bag = 0, slot = 1, itemID = 5349, count = 5 } } },
+    {}, { "Conjure food (5 left)" })
 
 -- Pet taunts on autocast in dungeon and raid groups
 local GROWL_ON = { { spellID = 17253, autocast = true }, { spellID = 14921, autocast = true } }

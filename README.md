@@ -101,7 +101,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Missing Arcane Intellect**: Alerts you when Arcane Intellect (or Arcane Brilliance) isn't on you. Click it to cast Arcane Intellect on yourself.
 - **Missing Armor Buff**: Reminds you to keep Frost, Ice or Mage Armor up. Click it to cast the armor you had up last.
 - **Missing Mana Gem**: Alerts you to conjure a Mana Gem if you have the spell but no gem in your bags. Click it to conjure the best one you know.
-- **Conjure Water / Conjure Food**: Out of combat, anywhere, reminds you to conjure more when you're low (defaults: 20 water, 10 food). Click to conjure.
+- **Conjure Water / Conjure Food**: Out of combat, anywhere, reminds you to conjure more when you're low (default: 5 each). Click to conjure.
 - **Reagent Tracking**: Optional warnings while **resting** if you are low on:
   - **Arcane Powder** (for Brilliance)
   - **Rune of Teleportation**
