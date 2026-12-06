@@ -35,7 +35,7 @@ Prepped's options live in the game's own settings: **Options → AddOns → Prep
 
 - **Prepped** (main page): master toggle, account-wide vs. per-character settings, welcome message, sound for new reminders; **Supplies** (water, food, bandages, repairs, gear about to break, bag space, Hearthstone); **Weapon Enchants** (sharpening stones, weightstones and oils); **Groups and Vendors**; **Leveling**; **Tracking**; and **Reset All Settings**.
 - **Appearance**: move reminders, reset position, grow upwards, show icons, clickable reminders, font size, minimum width, text color, background color and opacity.
-- **One page per class** (Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock, Warrior): every reminder can be switched on or off. Stock reminders have a slider for the amount to warn at; buff reminders have an extra **Warn when expiring** option with a time slider.
+- **One page per class** (Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock, Warrior): every reminder can be switched on or off. Stock reminders have a slider for the amount to warn at; buff reminders have an extra **Warn when expiring** option with a time slider. Click a slider's value to type a number instead (durations take `90`, `90s`, `2m` or `1m 30s`); it is kept within the slider's range and step.
 
 Settings are shared by all characters (**Account-wide**) unless you switch that off; then each character gets its own settings. Snoozes and remembered spells are always per character.
 

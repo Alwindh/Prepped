@@ -54,6 +54,113 @@ local function SliderOptions(rule, unit)
     return options
 end
 
+------------------------------------------------------------------------
+-- Typed values: click a slider's value to type a number instead of dragging.
+------------------------------------------------------------------------
+
+-- Reads typed text as a number. Durations take "90", "90s", "2m" or "1m 30s"
+-- (a bare number is seconds); everything else takes the first number ("45%").
+function Options.ParseInput(text, unit)
+    text = tostring(text or ""):lower()
+    if unit == "seconds" then
+        local total, found = 0, false
+        for number, suffix in text:gmatch("(%d+%.?%d*)%s*(%a*)") do
+            local factor = 1
+            if suffix:sub(1, 1) == "h" then factor = 3600 elseif suffix:sub(1, 1) == "m" then factor = 60 end
+            total, found = total + tonumber(number) * factor, true
+        end
+        return found and total or nil
+    end
+    local number = text:match("%-?%d+%.?%d*")
+    return number and tonumber(number)
+end
+
+-- Stores typed text in the input's setting: clamped to the slider's range and
+-- snapped to its step, as dragging would. Returns the stored value, or nil.
+function Options.ApplyInput(input, text)
+    local value = Options.ParseInput(text, input.unit)
+    if not value then return nil end
+    local minValue, maxValue, step = input.minValue, input.maxValue, input.step
+    if step and step > 0 then value = minValue + Round((value - minValue) / step) * step end
+    value = math.max(minValue, math.min(maxValue, Round(value)))
+    input.setting:SetValue(value)
+    return value
+end
+
+local function InputBox(frame)
+    local steppers = frame.SliderWithSteppers
+    local label = steppers and steppers.RightText
+    if not (label and steppers.Slider) then return nil end
+    if frame.preppedInput then return frame.preppedInput end
+
+    local box = CreateFrame("EditBox", nil, steppers)
+    box:SetSize(60, 20)
+    box:SetPoint("LEFT", label, "LEFT", -2, 0)
+    box:SetAutoFocus(false)
+    box:SetFontObject("GameFontHighlightSmall")
+    box:SetMaxLetters(10)
+    box.background = box:CreateTexture(nil, "BACKGROUND")
+    box.background:SetAllPoints()
+    box.background:SetColorTexture(0, 0, 0, 0.8)
+    box.background:Hide()
+
+    local function Finish(self, apply)
+        if apply and self.input then Options.ApplyInput(self.input, self:GetText()) end
+        self.applyOnBlur = false
+        self:ClearFocus()
+    end
+    box:SetScript("OnEditFocusGained", function(self)
+        if not (self.input and steppers.Slider:IsEnabled()) then self:ClearFocus(); return end
+        self.applyOnBlur = true
+        label:Hide()
+        self.background:Show()
+        self:SetText(tostring(Round(self.input.setting:GetValue())))
+        self:HighlightText()
+    end)
+    box:SetScript("OnEditFocusLost", function(self)
+        if self.applyOnBlur and self.input then Options.ApplyInput(self.input, self:GetText()) end
+        self.applyOnBlur = false
+        self:SetText("")
+        self.background:Hide()
+        label:Show()
+    end)
+    box:SetScript("OnEnterPressed", function(self) Finish(self, true) end)
+    box:SetScript("OnEscapePressed", function(self) Finish(self, false) end)
+    box:SetScript("OnEnter", function(self)
+        if not steppers.Slider:IsEnabled() then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["Click to type a value."], 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    -- Settings frames are pooled: hide the box when another control reuses this frame.
+    hooksecurefunc(frame, "Init", function() box.input = nil; box:ClearFocus(); box:Hide() end)
+    frame.preppedInput = box
+    return box
+end
+
+-- Lets players type a slider's value; `initializer` is the slider's row.
+local function AddValueInput(initializer, setting, minValue, maxValue, step, unit)
+    local input = { setting = setting, minValue = minValue, maxValue = maxValue, step = step, unit = unit }
+    initializer.preppedInput = input
+    local initFrame = initializer.InitFrame
+    initializer.InitFrame = function(self, frame, ...)
+        if initFrame then initFrame(self, frame, ...) end
+        local box = InputBox(frame)
+        if box then
+            box.input = input
+            box:Show()
+        end
+    end
+end
+
+local function RuleInput(initializer, setting, rule, unit)
+    local range = rule.range
+    AddValueInput(initializer, setting, range[1], range[2], range[3], unit)
+    return initializer
+end
+
 local function OnRuleChanged()
     Prepped:CheckReminders()
 end
@@ -77,7 +184,8 @@ local function AddRule(category, layout, rule)
 
     if rule.sliderOnly then
         local setting = ThresholdSetting(category, rule, "", rule.label)
-        Settings.CreateSlider(category, setting, SliderOptions(rule, rule.unit), rule.description)
+        RuleInput(Settings.CreateSlider(category, setting, SliderOptions(rule, rule.unit), rule.description),
+            setting, rule, rule.unit)
         return
     end
 
@@ -100,14 +208,15 @@ local function AddRule(category, layout, rule)
         local warnInitializer = CreateSettingsCheckboxSliderInitializer(
             warn, L["Warn when expiring"], L["Also warn shortly before the buff runs out."],
             seconds, SliderOptions(rule, "seconds"), L["Time left"], L["Warn when this much time is left."])
+        RuleInput(warnInitializer, seconds, rule, "seconds")
         warnInitializer:SetParentInitializer(enabledInitializer, function() return enabled:GetValue() end)
         layout:AddInitializer(warnInitializer)
     elseif rule.defaultThreshold then
         local sliderLabel = rule.sliderLabel or SLIDER_LABELS[rule.unit] or rule.label
         local threshold = ThresholdSetting(category, rule, "_THRESHOLD", sliderLabel)
-        layout:AddInitializer(CreateSettingsCheckboxSliderInitializer(
+        layout:AddInitializer(RuleInput(CreateSettingsCheckboxSliderInitializer(
             enabled, rule.label, rule.description,
-            threshold, SliderOptions(rule, rule.unit), sliderLabel, rule.description))
+            threshold, SliderOptions(rule, rule.unit), sliderLabel, rule.description), threshold, rule, rule.unit))
     else
         Settings.CreateCheckbox(category, enabled, rule.description)
     end
@@ -238,7 +347,7 @@ local function AppearanceSlider(category, key, name, appKey, default, minValue, 
     options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
         return string.format(format, Round(value))
     end)
-    Settings.CreateSlider(category, setting, options, tooltip)
+    AddValueInput(Settings.CreateSlider(category, setting, options, tooltip), setting, minValue, maxValue, step)
 end
 
 local function DisplayCheckbox(category, key, optionKey, name, default, tooltip)
@@ -283,7 +392,8 @@ local function BuildAppearancePage(category, layout)
     options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
         return string.format("%d%%", Round(value))
     end)
-    Settings.CreateSlider(category, opacity, options, L["How see-through the reminder bars are."])
+    AddValueInput(Settings.CreateSlider(category, opacity, options, L["How see-through the reminder bars are."]),
+        opacity, 0, 100, 5)
 end
 
 -- Called once SavedVariables are loaded (ADDON_LOADED).

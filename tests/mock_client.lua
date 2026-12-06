@@ -288,7 +288,8 @@ function Mock.BuildEnv(S)
     local NOOP = function() end
     local NOOP_METHODS = {}
     for m in ([[SetColorTexture SetTextColor SetJustifyH SetJustifyV SetWordWrap SetVertexColor SetScale SetClipsChildren
-        UnregisterEvent UnregisterAllEvents HookScript SetFontObject SetTexCoord SetParent]]):gmatch("%S+") do NOOP_METHODS[m] = true end
+        UnregisterEvent UnregisterAllEvents HookScript SetFontObject SetTexCoord SetParent
+        SetAutoFocus SetMaxLetters HighlightText]]):gmatch("%S+") do NOOP_METHODS[m] = true end
     local function NewObject(kind, name, parent, template)
         local obj = { __kind = kind, __name = name, __parent = parent, __shown = true, __scripts = {}, __events = {},
             __attrs = {}, __template = template, __protected = template ~= nil and template:find("Secure", 1, true) ~= nil }
@@ -403,6 +404,17 @@ function Mock.BuildEnv(S)
 
     env.CreateFrame = function(kind, name, parent, template)
         return NewObject(kind, name, parent, template)
+    end
+    env.hooksecurefunc = function(target, method, hook)
+        local original = target[method]
+        target[method] = function(...) local r = { original(...) }; hook(...); return unpack(r) end
+    end
+    function Methods:IsEnabled() return self.__enabled ~= false end
+    function Methods:ClearFocus()
+        if self.__focused then self.__focused = false; local s = rawget(self, "__scripts").OnEditFocusLost; if s then s(self) end end
+    end
+    function Methods:SetFocus()
+        if not self.__focused then self.__focused = true; local s = rawget(self, "__scripts").OnEditFocusGained; if s then s(self) end end
     end
     env.UIParent = NewObject("Frame", "UIParent")
     env.GameFontNormalLarge = NewObject("Font", "GameFontNormalLarge")

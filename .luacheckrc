@@ -32,7 +32,7 @@ read_globals = {
     "GetBuildInfo", "GetInventoryItemCount", "GetInventoryItemDurability", "GetInventoryItemID",
     "GetInventoryItemTexture", "GetLocale", "GetMaxLevelForPlayerExpansion", "GetMaxPlayerLevel",
     "GetNumGroupMembers", "GetPetActionInfo", "GetRealmName", "GetServerTime", "GetShapeshiftFormID",
-    "GetTime", "GetTrackingTexture", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid", "IsMounted", "IsResting",
+    "GetTime", "GetTrackingTexture", "hooksecurefunc", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid", "IsMounted", "IsResting",
     "IsShiftKeyDown", "IsUsableSpell", "IsXPUserDisabled", "PlaySound", "StaticPopup_Show", "time",
     "ToggleTalentFrame", "UnitAffectingCombat", "UnitCanAttack", "UnitCharacterPoints", "UnitClass", "UnitExists", "UnitHealth",
     "UnitIsDead", "UnitIsDeadOrGhost", "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPowerMax",
@@ -41,7 +41,7 @@ read_globals = {
     "Settings", "CreateSettingsButtonInitializer", "CreateSettingsCheckboxSliderInitializer",
     "CreateSettingsListSectionHeaderInitializer", "MinimalSliderWithSteppersMixin",
     -- UI objects and helpers
-    "EventRegistry", "GameFontNormalLarge", "GameTooltip", "MenuUtil", "PlayerSpellsUtil", "UIParent",
+    "EventRegistry", "GameFontHighlightSmall", "GameFontNormalLarge", "GameTooltip", "MenuUtil", "PlayerSpellsUtil", "UIParent",
     -- Constants and global strings
     "CANCEL", "Constants", "Enum", "INVSLOT_AMMO", "INVSLOT_MAINHAND", "INVSLOT_OFFHAND", "INVSLOT_RANGED",
     "LE_PARTY_CATEGORY_INSTANCE", "LOCALIZED_CLASS_NAMES_MALE", "NO", "NUM_BAG_SLOTS", "NUM_PET_ACTION_SLOTS",

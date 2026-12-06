@@ -168,6 +168,7 @@ ns.AddTranslations("deDE", {
     ["Time left"] = "Restzeit",
     ["Also warn shortly before the buff runs out."] = "Warnt auch kurz bevor der Buff ausläuft.",
     ["Warn when this much time is left."] = "Warnt, wenn noch so viel Zeit übrig ist.",
+    ["Click to type a value."] = "Klicken, um einen Wert einzugeben.",
     ["Use account-wide settings? This character's own Prepped settings will be cleared."] = "Accountweite Einstellungen verwenden? Die eigenen Prepped-Einstellungen dieses Charakters werden gelöscht.",
     ["Reset ALL Prepped settings? This clears account-wide settings, character profiles, snoozes and appearance."] = "ALLE Prepped-Einstellungen zurücksetzen? Das löscht accountweite Einstellungen, Charakterprofile, ausgeblendete Erinnerungen und das Aussehen.",
     ["Reset All Settings"] = "Alle Einstellungen zurücksetzen",
