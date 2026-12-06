@@ -51,7 +51,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 
 ## Available Reminders
 
-"Resting" means rested in a city or inn: lying in a **Cozy Sleeping Bag** out in the world doesn't count, so it shows no supply reminders and doesn't hide the "not resting" ones. (For now Prepped recognises the sleeping bag on English clients only.)
+"Resting" means rested in a city or inn: lying in a **Cozy Sleeping Bag** out in the world doesn't count, so it shows no supply reminders and doesn't hide the "not resting" ones. Prepped spots the bag by its buff or by you using it, and after a `/reload` by its cooldown having just started. (For now Prepped recognises the sleeping bag on English clients only.)
 
 ### Universal (All Classes)
 - **Buy Water**: While resting, warns mana users (also druids in Bear or Cat Form) with less water than your setting. Mages get their own reminder to conjure it.

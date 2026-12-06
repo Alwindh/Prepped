@@ -561,10 +561,13 @@ end
 
 -- The Cozy Sleeping Bag makes you rested out in the world. That isn't resting
 -- for Prepped: no supply reminders, and the "not resting" reminders still show.
--- Spotted by its buff, or by using it (until you stop being rested).
--- Its Forever spell ID isn't known yet, so this matches the English name only.
+-- Spotted by its buff, by using it (until you stop being rested), or, after a
+-- /reload, by its cooldown having started since you were last not rested.
+-- Its Forever spell ID isn't known yet, so this matches the English name, or
+-- the use spell of the bag in your bags.
 local IsSleepingBag = API.Matcher(API.SLEEPING_BAG)
 local SLEEPING_BAG_GRACE = 60 -- seconds from using the bag to becoming rested
+local SLEEPING_BAG_COOLDOWN_WINDOW = 15 * 60 -- how long its cooldown counts as "in the bag"
 
 -- UNIT_SPELLCAST_SUCCEEDED: rules with rememberCasts = family (any table with
 -- an idSet of spell IDs) remember the spell you cast from it (e.g. which demon
@@ -572,7 +575,8 @@ local SLEEPING_BAG_GRACE = 60 -- seconds from using the bag to becoming rested
 function Prepped:OnPlayerSpellCast(spellID)
     if type(spellID) ~= "number" or API.IsSecret(spellID) then return false end
     local changed = false
-    if IsSleepingBag(C_Spell.GetSpellName(spellID), spellID) then
+    local _, bagSpellID = API.FindSleepingBag()
+    if spellID == bagSpellID or IsSleepingBag(C_Spell.GetSpellName(spellID), spellID) then
         self.sleepingBagUsedAt = GetTime()
         changed = true
     end
@@ -651,6 +655,13 @@ function Prepped:InSleepingBag()
         if IsResting() or GetTime() - usedAt < SLEEPING_BAG_GRACE then return true end
         self.sleepingBagUsedAt = nil
     end
+    if IsResting() then
+        local itemID = API.FindSleepingBag()
+        local start = itemID and API.GetItemCooldownStart(itemID)
+        if start and GetTime() - start < SLEEPING_BAG_COOLDOWN_WINDOW and (self.restEndedAt or 0) < start then
+            return true
+        end
+    end
     return (API.FindPlayerBuff(IsSleepingBag)) == "present"
 end
 
@@ -661,6 +672,7 @@ end
 
 -- PLAYER_UPDATE_RESTING: leaving the sleeping bag ends its resting.
 function Prepped:OnRestingChanged()
+    if not IsResting() then self.restEndedAt = GetTime() end
     if not IsResting() and self.sleepingBagUsedAt and GetTime() - self.sleepingBagUsedAt >= SLEEPING_BAG_GRACE then
         self.sleepingBagUsedAt = nil
     end
