@@ -1350,6 +1350,52 @@ do
     S.PREPPED_mage_ai_buff:SetValue(true)
     Check("options: warn row enabled when rule is on", warnRow and warnRow.predicate() == true)
 
+    -- typed slider values: parsed, clamped to the range and snapped to the step
+    local ammoRow
+    for _, c in ipairs(env.__categories) do
+        for _, init in ipairs(c.layout.initializers) do
+            if init.data and init.data.sliderSetting == S.PREPPED_hunter_ammo_low_THRESHOLD then ammoRow = init end
+        end
+    end
+    local Options = env.__ns.Options
+    Check("options: every slider takes typed values", ammoRow and ammoRow.preppedInput ~= nil and warnRow.preppedInput ~= nil)
+    Check("options: parse plain number", Options.ParseInput("45%", "percent") == 45 and Options.ParseInput("abc", "count") == nil)
+    Check("options: parse durations", Options.ParseInput("90", "seconds") == 90 and Options.ParseInput("2m", "seconds") == 120
+        and Options.ParseInput("1m 30s", "seconds") == 90 and Options.ParseInput("1 min 30 s", "seconds") == 90)
+    local ammoRange = P:GetRule("hunter_ammo_low").range
+    Check("options: typed value snaps to step", Options.ApplyInput(ammoRow.preppedInput, "1234") == ammoRange[1] + math.floor((1234 - ammoRange[1]) / ammoRange[3] + 0.5) * ammoRange[3]
+        and P:GetRuleThreshold("hunter_ammo_low") == Options.ApplyInput(ammoRow.preppedInput, "1234"))
+    Check("options: typed value clamped", Options.ApplyInput(ammoRow.preppedInput, "999999") == ammoRange[2]
+        and Options.ApplyInput(ammoRow.preppedInput, "-5") == ammoRange[1])
+    local typedBefore = P:GetRuleThreshold("hunter_ammo_low")
+    Check("options: junk typed value ignored", Options.ApplyInput(ammoRow.preppedInput, "lots") == nil and P:GetRuleThreshold("hunter_ammo_low") == typedBefore)
+    Options.ApplyInput(warnRow.preppedInput, "2m")
+    Check("options: typed duration stored", P:GetRuleThreshold("mage_ai_buff") == 120, P:GetRuleThreshold("mage_ai_buff"))
+
+    -- the value box on a (pooled) settings frame
+    local frame = env.CreateFrame("Frame")
+    frame.SliderWithSteppers = env.CreateFrame("Frame", nil, frame)
+    frame.SliderWithSteppers.Slider = env.CreateFrame("Slider", nil, frame.SliderWithSteppers)
+    frame.SliderWithSteppers.RightText = frame.SliderWithSteppers:CreateFontString()
+    function frame:Init() end
+    ammoRow:InitFrame(frame)
+    local box = frame.preppedInput
+    Check("options: value box shown", box ~= nil and box:IsShown())
+    box:SetFocus()
+    Check("options: value box starts at current value", box:GetText() == tostring(P:GetRuleThreshold("hunter_ammo_low")) and not frame.SliderWithSteppers.RightText:IsShown())
+    box:SetText("300")
+    box:GetScript("OnEnterPressed")(box)
+    Check("options: enter stores typed value", P:GetRuleThreshold("hunter_ammo_low") == 300 and frame.SliderWithSteppers.RightText:IsShown())
+    box:SetFocus(); box:SetText("500"); box:GetScript("OnEscapePressed")(box)
+    Check("options: escape keeps old value", P:GetRuleThreshold("hunter_ammo_low") == 300)
+    frame.SliderWithSteppers.Slider.__enabled = false
+    box:SetFocus()
+    Check("options: disabled slider takes no typing", not box.__focused)
+    frame.SliderWithSteppers.Slider.__enabled = true
+    frame:Init({})
+    Check("options: value box hidden when frame is reused", not box:IsShown())
+    S.PREPPED_hunter_ammo_low_THRESHOLD:SetValue(1000)
+
     -- toggles and thresholds drive the reminders
     P:CheckReminders()
     Check("options: low ammo shown by default", Has(VisibleReminders(env), "Buy ammo (150 left)"), Shown(env))
