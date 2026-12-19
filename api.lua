@@ -425,6 +425,32 @@ function API.FindPlayerBuff(matcher)
     return "missing"
 end
 
+-- Whether your pet has a helpful aura with this spell ID (or its name).
+-- Returns true/false, or nil while aura data is hidden or unreadable.
+function API.PetHasBuff(spellID)
+    if API.AreAurasRestricted() then return nil end
+    local wantName = C_Spell.GetSpellName(spellID)
+    local ok, result = pcall(function()
+        local sawSecret = false
+        for index = 1, MAX_AURAS do
+            local aura = C_UnitAuras.GetAuraDataByIndex("pet", index, "HELPFUL")
+            if not aura then break end
+            if canaccesstable and not canaccesstable(aura) then
+                sawSecret = true
+            else
+                local name, id = aura.name, aura.spellId
+                if not IsSecret(id) and id == spellID then return true end
+                if not IsSecret(name) and wantName and name == wantName then return true end
+                if IsSecret(id) and IsSecret(name) then sawSecret = true end
+            end
+        end
+        if sawSecret then return nil end
+        return false
+    end)
+    if not ok then return nil end
+    return result
+end
+
 -- "Name id" for each buff on you, for /prepped debug (nil while buffs are hidden).
 function API.ListPlayerBuffs()
     if API.AreAurasRestricted() then return nil end

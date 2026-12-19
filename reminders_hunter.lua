@@ -28,6 +28,7 @@ local IsAspect = API.Matcher(ASPECTS)
 local IsGrowl = API.Matcher(GROWL)
 
 local CALL_PET, REVIVE_PET, FEED_PET = 883, 982, 6991
+local FEED_PET_EFFECT = 1539 -- buff on the pet while it eats; happiness is still rising
 local PET_UNHAPPY, PET_HAPPY = 1, 3 -- C_PetInfo.GetPetHappiness: 1 = unhappy, 2 = content, 3 = happy
 
 -- Food in your bags that your current pet will eat: count, bag, slot, itemID of
@@ -100,13 +101,15 @@ Prepped:RegisterModule({
         {
             -- Feed Pet can't be used in combat, so the reminder waits until you can act on it.
             id = "hunter_pet_unhappy", label = L["Unhappy Pet"],
-            description = L["Reminds you to feed your pet when it isn't happy (out of combat). Clicking it feeds your pet food it eats from your bags."],
+            description = L["Reminds you to feed your pet when it isn't happy (out of combat), unless it's still eating. Clicking it feeds your pet food it eats from your bags."],
             outOfCombat = true,
             icon = function() return API.GetSpellIcon(FEED_PET) end,
             check = function()
                 if not UnitExists("pet") then return nil end
                 local happiness = API.GetPetHappiness()
                 if happiness == nil or happiness == PET_HAPPY then return nil end
+                -- Still eating: feeding again now would waste the food.
+                if API.PetHasBuff(FEED_PET_EFFECT) then return nil end
                 return happiness == PET_UNHAPPY and L["Feed your pet (unhappy)"] or L["Feed your pet (content)"]
             end,
             action = function()

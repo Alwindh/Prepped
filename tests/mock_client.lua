@@ -19,7 +19,7 @@
 --   unspentTalents, stagedTalents   talent points left to spend; unapplied talent changes
 --   unspentLegacy            Legacy points left to spend: { professions, adventure, progression },
 --                            or a number for one currency shared by the three Legacy trees
---   pet                      { dead, happiness, foodTypes, canEat = { [itemID] = true } }
+--   pet                      { dead, happiness, foodTypes, canEat = { [itemID] = true }, buffs = { spellID, ... } }
 --   petActions               { { spellID = id, autocast = bool }, ... } (the pet action bar)
 --   form                     shapeshift form ID (1 cat, 3 travel, 4 aquatic, 5 bear, ...)
 --   resting, inCombat, mounted, dead, inGroup, inRaid, instanceGroup, xpDisabled
@@ -86,7 +86,7 @@ def("Sense Undead", 5502); def("Sense Demons", 5500); def("Track Humanoids", 522
 def("Track Beasts", 1494)
 local TRACKING_SPELLS = { 2383, 2580, 2481, 5502, 5500, 5225, 1494 }
 -- Hunter
-def("Tame Beast", 1515); def("Call Pet", 883); def("Revive Pet", 982); def("Feed Pet", 6991)
+def("Tame Beast", 1515); def("Call Pet", 883); def("Revive Pet", 982); def("Feed Pet", 6991); def("Feed Pet Effect", 1539)
 def("Aspect of the Hawk", 13165, 14318, 14319, 14320, 14321, 14322, 25296)
 def("Aspect of the Monkey", 13163); def("Aspect of the Cheetah", 5118); def("Aspect of the Pack", 13159)
 def("Aspect of the Beast", 13161); def("Aspect of the Wild", 20043, 20190)
@@ -862,6 +862,11 @@ function Mock.BuildEnv(S)
             if unit == "target" and filter == "HARMFUL" then
                 local id = S.target and S.target.debuffs and S.target.debuffs[i]
                 if id then return { name = SpellName(id) or ("Debuff " .. id), spellId = id, expirationTime = 0, duration = 0 } end
+                return nil
+            end
+            if unit == "pet" and filter == "HELPFUL" then
+                local id = S.pet and S.pet.buffs and S.pet.buffs[i]
+                if id then return { name = SpellName(id), spellId = id, expirationTime = 0, duration = 0 } end
                 return nil
             end
             assert(unit == "player" and filter == "HELPFUL")
