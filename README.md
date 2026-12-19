@@ -92,7 +92,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Low Ammo**: A reminder to stock up while **resting** if you have less than your desired stock (e.g., 1000).
 - **Missing Aspect**: Alerts you if you don't have an Aspect active. Click it to cast the Aspect you had up last (Cheetah and Pack, which are for travelling, don't count).
 - **Missing Pet**: Warns you if your pet isn't out (only if you know *Tame Beast*). Click it to call your pet, or revive it if it's dead.
-- **Unhappy Pet**: Reminds you to feed your pet when it isn't happy (out of combat). Click it to feed your pet food from your bags that it eats.
+- **Unhappy Pet**: Reminds you to feed your pet when it isn't happy (out of combat), unless it's still eating (Feed Pet Effect on the pet). Click it to feed your pet food from your bags that it eats.
 - **Hunter's Mark on Target in Combat**: In combat, a bar shows **No Hunter's Mark on your target** and, optionally, **Hunter's Mark running out on your target** in its last seconds (1–10 seconds, default 5). Shown only while you have a living enemy targeted; a debuff from anyone counts. Drawn by the game like the Paladin Seal warning (Forever doesn't let add-ons read debuffs in combat either), so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - **Growl on Autocast in Groups**: In a dungeon or raid group, warns when your pet's Growl is on autocast, so your pet doesn't take threat from the tank. Click it to turn autocast off.
 - **Low Pet Food**: Alerts you while **resting** if you have fewer than your configured amount of food items in your bags that your pet can actually eat.

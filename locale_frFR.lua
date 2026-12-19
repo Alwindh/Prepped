@@ -265,7 +265,7 @@ ns.AddTranslations("frFR", {
     ["Missing Pet"] = "Familier absent",
     ["Reminds you to have your pet out if you know Tame Beast and aren't resting."] = "Rappelle d'appeler votre familier si vous connaissez Dressage et n'êtes pas au repos.",
     ["Unhappy Pet"] = "Familier mécontent",
-    ["Reminds you to feed your pet when it isn't happy (out of combat). Clicking it feeds your pet food it eats from your bags."] = "Rappelle de nourrir votre familier quand il n'est pas heureux (hors combat). Un clic le nourrit avec de la nourriture de vos sacs qu'il mange.",
+    ["Reminds you to feed your pet when it isn't happy (out of combat), unless it's still eating. Clicking it feeds your pet food it eats from your bags."] = "Rappelle de nourrir votre familier quand il n'est pas heureux (hors combat), sauf s'il est encore en train de manger. Un clic le nourrit avec de la nourriture de vos sacs qu'il mange.",
     ["Growl on Autocast in Groups"] = "Grondement automatique en groupe",
     ["In a dungeon or raid group, warns when your pet's Growl is on autocast, so your pet doesn't take threat from the tank. Clicking it turns autocast off."] = "En groupe de donjon ou de raid, alerte quand le Grondement de votre familier est en incantation automatique, pour qu'il ne prenne pas la menace du tank. Un clic la désactive.",
     ["Low Pet Food"] = "Peu de nourriture pour familier",

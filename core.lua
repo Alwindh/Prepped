@@ -1061,7 +1061,7 @@ local handlers = {
 
 -- Unit events only for the units we care about (avoids firing for every nameplate/raid member).
 local UNIT_EVENTS = {
-    UNIT_AURA = "player",
+    UNIT_AURA = { "player", "pet" },
     UNIT_INVENTORY_CHANGED = "player",
     UNIT_PET = "player",
     UNIT_HAPPINESS = "pet",
@@ -1071,7 +1071,11 @@ local UNIT_EVENTS = {
 for event in pairs(handlers) do
     local unit = UNIT_EVENTS[event]
     if unit then
-        API.RegisterUnitEvent(frame, event, unit)
+        if type(unit) == "table" then
+            API.RegisterUnitEvent(frame, event, unpack(unit))
+        else
+            API.RegisterUnitEvent(frame, event, unit)
+        end
     else
         API.RegisterEvent(frame, event)
     end

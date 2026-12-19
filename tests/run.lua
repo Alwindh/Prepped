@@ -265,6 +265,9 @@ R("hunter: low ammo, unhappy pet, low food", { class = "HUNTER", spells = { 1515
     pet = { happiness = 1, foodTypes = { "Meat" }, canEat = { [117] = true } },
     bags = { { bag = 0, slot = 1, itemID = 117, count = 5 }, { bag = 0, slot = 2, itemID = 4536, count = 20 } } },
     { "Buy ammo (150 left)", "Feed your pet (unhappy)", "Buy pet food (5 left)" })
+R("hunter: pet still eating (Feed Pet Effect)", { class = "HUNTER", spells = { 1515 }, resting = true,
+    pet = { happiness = 1, foodTypes = { "Meat" }, buffs = { 1539 } } },
+    {}, { "Feed your pet (unhappy)", "Feed your pet (content)" })
 R("hunter: content pet", { class = "HUNTER", spells = { 1515, 13165 }, resting = true, pet = { happiness = 2, foodTypes = { "Meat" } } },
     { "Feed your pet (content)" }, { "Feed your pet (unhappy)" })
 R("hunter: no aspect, no pet", { class = "HUNTER", spells = { 1515, 13165 }, equipped = { [18] = 2504 }, ammoCount = 2000, buffs = {} },

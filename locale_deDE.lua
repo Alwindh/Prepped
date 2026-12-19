@@ -265,7 +265,7 @@ ns.AddTranslations("deDE", {
     ["Missing Pet"] = "Tier fehlt",
     ["Reminds you to have your pet out if you know Tame Beast and aren't resting."] = "Erinnert dich daran, dein Tier zu rufen, wenn du Wildtier zähmen kennst und dich nicht ausruhst.",
     ["Unhappy Pet"] = "Unzufriedenes Tier",
-    ["Reminds you to feed your pet when it isn't happy (out of combat). Clicking it feeds your pet food it eats from your bags."] = "Erinnert dich daran, dein Tier zu füttern, wenn es nicht glücklich ist (außerhalb des Kampfes). Ein Klick füttert es mit Futter aus deinen Taschen, das es frisst.",
+    ["Reminds you to feed your pet when it isn't happy (out of combat), unless it's still eating. Clicking it feeds your pet food it eats from your bags."] = "Erinnert dich daran, dein Tier zu füttern, wenn es nicht glücklich ist (außerhalb des Kampfes), außer es frisst noch. Ein Klick füttert es mit Futter aus deinen Taschen, das es frisst.",
     ["Growl on Autocast in Groups"] = "Knurren automatisch in Gruppen",
     ["In a dungeon or raid group, warns when your pet's Growl is on autocast, so your pet doesn't take threat from the tank. Clicking it turns autocast off."] = "Warnt in Dungeon- und Schlachtzugsgruppen, wenn Knurren deines Tiers automatisch gewirkt wird, damit es dem Tank keine Bedrohung wegnimmt. Ein Klick schaltet das automatische Wirken aus.",
     ["Low Pet Food"] = "Wenig Tierfutter",

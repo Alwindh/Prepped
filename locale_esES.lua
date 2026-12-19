@@ -265,7 +265,7 @@ ns.AddTranslations("esES", {
     ["Missing Pet"] = "Falta la mascota",
     ["Reminds you to have your pet out if you know Tame Beast and aren't resting."] = "Te recuerda tener a tu mascota fuera si sabes Domesticar bestia y no estás descansando.",
     ["Unhappy Pet"] = "Mascota descontenta",
-    ["Reminds you to feed your pet when it isn't happy (out of combat). Clicking it feeds your pet food it eats from your bags."] = "Te recuerda alimentar a tu mascota cuando no está contenta (fuera de combate). Un clic le da comida de tus bolsas que come.",
+    ["Reminds you to feed your pet when it isn't happy (out of combat), unless it's still eating. Clicking it feeds your pet food it eats from your bags."] = "Te recuerda alimentar a tu mascota cuando no está contenta (fuera de combate), salvo si aún está comiendo. Un clic le da comida de tus bolsas que come.",
     ["Growl on Autocast in Groups"] = "Gruñido automático en grupos",
     ["In a dungeon or raid group, warns when your pet's Growl is on autocast, so your pet doesn't take threat from the tank. Clicking it turns autocast off."] = "En un grupo de mazmorra o banda, avisa cuando el Gruñido de tu mascota está en lanzamiento automático, para que no le quite amenaza al tanque. Un clic lo desactiva.",
     ["Low Pet Food"] = "Poca comida para mascotas",
