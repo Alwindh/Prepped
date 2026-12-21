@@ -442,6 +442,9 @@ local function GetOverlay(index)
     overlay = CreateFrame("Button", "PreppedReminderButton" .. index, UIParent, "SecureActionButtonTemplate")
     overlay.index, overlay.isPreppedButton = index, true
     overlay:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    -- Act on release: without this the client follows its "cast on key press" setting
+    -- (ActionButtonUseKeyDown, on by default) and ignores the release.
+    overlay:SetAttribute("useOnKeyDown", false)
     overlay:SetFrameStrata("MEDIUM")
     overlay:SetFrameLevel(container:GetFrameLevel() + 10)
     overlay:SetScript("OnEnter", ShowTooltip)

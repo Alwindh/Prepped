@@ -444,23 +444,36 @@ function Mock.BuildEnv(S)
         end
     end
 
-    -- Mouse and keyboard. A click on a secure action button runs its action
-    -- (recorded in env.__actions), then PostClick, like the client.
+    -- Mouse and keyboard. A click presses and releases the mouse; the button gets
+    -- the halves it registered for. On one of them a secure action button runs its
+    -- action (recorded in env.__actions): the press if its useOnKeyDown attribute,
+    -- or without one the ActionButtonUseKeyDown setting (on by default), says so,
+    -- else the release. PostClick follows each half, like the client.
     env.__actions = {}
     env.__click = function(button, mouseButton)
         mouseButton = mouseButton or "LeftButton"
         if not button.__shown then return false end
-        if button.__protected then
-            local attrs = button.__attrs
-            local suffix = (mouseButton == "LeftButton" and "1") or (mouseButton == "RightButton" and "2") or ""
-            local kind = attrs["type" .. suffix] or attrs.type
-            if kind then
-                env.__actions[#env.__actions + 1] = { type = kind, spell = attrs.spell, unit = attrs.unit, item = attrs.item,
-                    targetSlot = attrs["target-slot"], macrotext = attrs.macrotext }
+        local registered = {}
+        for _, click in ipairs(button.__clicks or { "LeftButtonUp" }) do registered[click] = true end
+        local attrs = button.__attrs
+        local onDown = attrs.useOnKeyDown
+        if onDown == nil then onDown = S.actionOnKeyDown ~= false end
+        local function Half(down)
+            local half = down and "Down" or "Up"
+            if not (registered[mouseButton .. half] or registered["Any" .. half]) then return end
+            if button.__protected and down == onDown then
+                local suffix = (mouseButton == "LeftButton" and "1") or (mouseButton == "RightButton" and "2") or ""
+                local kind = attrs["type" .. suffix] or attrs.type
+                if kind then
+                    env.__actions[#env.__actions + 1] = { type = kind, spell = attrs.spell, unit = attrs.unit, item = attrs.item,
+                        targetSlot = attrs["target-slot"], macrotext = attrs.macrotext }
+                end
             end
+            local post = button.__scripts.PostClick
+            if post then post(button, mouseButton, down) end
         end
-        local post = button.__scripts.PostClick
-        if post then post(button, mouseButton, false) end
+        Half(true)
+        Half(false)
         return true
     end
     env.__enter = function(frame) local f = frame.__scripts.OnEnter; if f then f(frame) end end
