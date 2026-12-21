@@ -2138,6 +2138,11 @@ do
     env.__click(button, "LeftButton")
     local action = env.__actions[1]
     Check("click: the cast happens", action and action.type == "spell" and action.spell == "Arcane Intellect" and action.unit == "player")
+    Check("click: cast once per click", #env.__actions == 1, #env.__actions)
+    S.actionOnKeyDown = false
+    env.__click(button, "LeftButton")
+    Check("click: also with casting on key press turned off", #env.__actions == 2, #env.__actions)
+    S.actionOnKeyDown = nil
     -- the tooltip explains both buttons
     local tooltip = TooltipFor(env, "Missing Arcane Intellect")
     Check("click: tooltip", tooltip:find("Missing Arcane Intellect", 1, true) == 1 and tooltip:find("Left-click: Cast Arcane Intellect", 1, true) ~= nil
