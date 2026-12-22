@@ -1174,6 +1174,14 @@ local function CombatBarCase(bar)
             env.__tick(0.3)
             Check(tag .. "back with an enemy targeted", root:GetAlpha() == 1, root:GetAlpha())
         end
+        do
+            -- The game keeps the previous target's debuffs until told to read the new one's
+            local before = { missing and missing.refreshes or 0, low.refreshes }
+            env.__fire("PLAYER_TARGET_CHANGED")
+            local expected = bar.target and 1 or 0
+            Check(tag .. "re-reads debuffs at once on a new target (target bars only)", low.refreshes - before[2] == expected
+                and (not missing or missing.refreshes - before[1] == expected), low.refreshes - before[2])
+        end
         S.inCombat = false
         env.__fire("PLAYER_REGEN_ENABLED")
         env.__tick(1)
