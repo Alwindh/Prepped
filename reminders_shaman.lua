@@ -26,7 +26,7 @@ local ALL_IMBUES = {}
 for _, list in ipairs(IMBUE_CHOICE) do
     for _, id in ipairs(list) do ALL_IMBUES[#ALL_IMBUES + 1] = id end
 end
-API.SpellFamily("Weapon imbues", ALL_IMBUES, { class = "SHAMAN" }) -- listed for /prepped debug
+local IMBUES = API.SpellFamily("Weapon imbues", ALL_IMBUES, { class = "SHAMAN" })
 
 local IsShield = API.Matcher(SHIELDS)
 
@@ -152,7 +152,7 @@ Prepped:RegisterModule({
             adventuring = true, noTravel = true,
             icon = function() return API.GetSpellIcon(ImbueSpell()) end,
             check = function(rule)
-                if not IsEnhancementOrLeveling() then return nil end
+                if not API.KnowsFamily(IMBUES) or not IsEnhancementOrLeveling() then return nil end
                 local state, first, second = Prepped:CheckWeaponImbue(rule, true)
                 if state == "expiring" then return format(L["%s expires in %s"], L["Weapon imbue"], ns.FormatDuration(first)) end
                 if state ~= "missing" then return nil end

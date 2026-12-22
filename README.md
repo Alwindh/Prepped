@@ -140,7 +140,7 @@ Settings are shared by all characters (**Account-wide**) unless you switch that 
 - **Missing Shield**: Alerts if Lightning Shield (or Water Shield) is missing (not while mounted or in Ghost Wolf). Click it to cast the shield you had up last. Water Shield is new in Forever and is only recognised on English clients until its spell ID is known.
 - **Lightning Shield Warning in Combat**: In combat, a bar of its own shows **Missing Lightning Shield** while no shield is up (for example once its charges are used up; Water Shield counts too, and the bar names the shield you had up last) and, optionally, **Lightning Shield running out** in its last seconds (adjustable, 1–10 seconds, default 5). Drawn by the game like the Paladin Seal warning, so it isn't clickable and makes no sound. Move it with `/prepped move`; `/prepped combattest` shows it for 20 seconds.
 - **Weapon Imbues**: Tracks your Rockbiter, Flametongue, Frostbrand or Windfury imbue. Click it to cast Windfury Weapon, else Rockbiter, Flametongue or Frostbrand, the first you know.
-  - *Note: Only triggers for Enhancement/Leveling Shamans and is dual-wield aware. Sharpening stones and oils don't count as an imbue.*
+  - *Note: Only triggers once you know an imbue, for Enhancement/Leveling Shamans, and is dual-wield aware. Sharpening stones and oils don't count as an imbue.*
 - **Reagent Tracking**: Warnings while **resting** for (each only once you know the spell that uses it):
   - **Ankhs** (Reincarnation)
   - **Fish Oil** (Water Walking)

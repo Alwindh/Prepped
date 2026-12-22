@@ -308,9 +308,11 @@ R("rogue: no Blind = no powder reminder", { class = "ROGUE", spells = { 1856 }, 
     {}, { "Make Blinding Powder (0 left)" })
 
 -- Shaman
-R("shaman: enh, no imbue/shield", { class = "SHAMAN", spells = { 324 }, talents = { 0, 15, 0 }, equipped = { [16] = 2131 },
+R("shaman: enh, no imbue/shield", { class = "SHAMAN", spells = { 324, 8017 }, talents = { 0, 15, 0 }, equipped = { [16] = 2131 },
     enchants = { [0] = { { type = TEMPORARY, ms = 1800000 } } }, buffs = {} }, { "Missing Lightning Shield", "Imbue your weapon" })
-R("shaman: imbue + lightning shield present", { class = "SHAMAN", spells = { 324, 10432 }, talents = { 0, 15, 0 }, equipped = { [16] = 2131 },
+R("shaman: level 1, no imbue learned yet", { class = "SHAMAN", level = 1, spells = {}, equipped = { [16] = 2131 }, buffs = {} },
+    {}, { "Imbue your weapon" })
+R("shaman: imbue + lightning shield present", { class = "SHAMAN", spells = { 324, 10432, 8017 }, talents = { 0, 15, 0 }, equipped = { [16] = 2131 },
     enchants = { [0] = { { type = IMBUE, ms = 1800000 } } }, buffs = { { spellId = 10432, expires = NOW + 500 } } },
     {}, { "Missing Lightning Shield", "Imbue your weapon" })
 R("shaman: resting, ankh needs Reincarnation", { class = "SHAMAN", spells = { 324, 20608 }, resting = true, items = { [17030] = 1 } },
@@ -326,7 +328,7 @@ R("shaman: unlisted totem rank counts by name", { class = "SHAMAN", spells = { 9
 R("shaman: totem reminder waits until out of combat", { class = "SHAMAN", spells = { 8071 }, inCombat = true, buffs = {} },
     {}, { "Missing Earth Totem" })
 R("shaman: no totems learned, no totem reminder", { class = "SHAMAN", spells = { 324 } }, {}, { "Missing Earth Totem" })
-R("shaman: elemental skips weapon imbue", { class = "SHAMAN", spells = { 324 }, talents = { 20, 5, 0 }, equipped = { [16] = 2131 },
+R("shaman: elemental skips weapon imbue", { class = "SHAMAN", spells = { 324, 8017 }, talents = { 20, 5, 0 }, equipped = { [16] = 2131 },
     buffs = { { spellId = 324, expires = NOW + 500 } } }, {}, { "Imbue your weapon", "Missing Lightning Shield" })
 
 -- Warlock
@@ -1747,11 +1749,11 @@ end
 ------------------------------------------------------------------------
 Run("mage: no buff reminders while mounted", { class = "MAGE", spells = { 1459, 168 }, mounted = true, buffs = {}, time = NOW },
     {}, { "Missing Arcane Intellect", "Missing Frost Armor" })
-Run("shaman: no shield/imbue reminders in Ghost Wolf", { class = "SHAMAN", spells = { 324 }, form = 16, buffs = {}, time = NOW,
+Run("shaman: no shield/imbue reminders in Ghost Wolf", { class = "SHAMAN", spells = { 324, 8017 }, form = 16, buffs = {}, time = NOW,
     equipped = { [16] = 2131 } }, {}, { "Missing Lightning Shield", "Imbue your weapon" })
-Run("shaman: no shield/imbue reminders while mounted", { class = "SHAMAN", spells = { 324 }, mounted = true, buffs = {}, time = NOW,
+Run("shaman: no shield/imbue reminders while mounted", { class = "SHAMAN", spells = { 324, 8017 }, mounted = true, buffs = {}, time = NOW,
     equipped = { [16] = 2131 } }, {}, { "Missing Lightning Shield", "Imbue your weapon" })
-Run("shaman: expiring shield and imbue", { class = "SHAMAN", spells = { 324 }, talents = { 0, 15, 0 }, time = NOW, equipped = { [16] = 2131 },
+Run("shaman: expiring shield and imbue", { class = "SHAMAN", spells = { 324, 8017 }, talents = { 0, 15, 0 }, time = NOW, equipped = { [16] = 2131 },
     buffs = { { spellId = 324, expires = NOW + 30 } }, enchants = { [0] = { { type = IMBUE, ms = 40000 } } } },
     { "Lightning Shield expires in 30s", "Weapon imbue expires in 40s" })
 Run("hunter: unhappy pet waits until out of combat", { class = "HUNTER", spells = { 1515 }, inCombat = true, time = NOW,
