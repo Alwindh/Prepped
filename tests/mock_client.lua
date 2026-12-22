@@ -969,7 +969,7 @@ function Mock.BuildEnv(S)
         env.CreateFrame = function(kind, name, parent, template)
             local frame = plainCreate(kind, name, parent, template)
             if kind ~= "AuraContainer" then return frame end
-            local record = { frame = frame, groups = {}, slots = {}, enabled = {} }
+            local record = { frame = frame, groups = {}, slots = {}, enabled = {}, refreshes = 0 }
             env.__auraContainers[#env.__auraContainers + 1] = record
             local function NewButton()
                 local button = plainCreate("Button", nil, frame)
@@ -988,6 +988,7 @@ function Mock.BuildEnv(S)
                 return button
             end
             frame.SetUnit = function(_, unit) record.unit = unit end
+            frame.UpdateAllAuras = function() record.refreshes = record.refreshes + 1 end
             frame.SetAuraSlotEnabled = function(_, key, enabled) record.enabled[key] = enabled end
             frame.SetAuraGroupLayout = function(_, key, layout) record.groups[key].options.layout = layout end
             return frame

@@ -540,6 +540,22 @@ function CombatWarning.UpdateAll()
     end
 end
 
+-- Your target changed: have the game read the new target's debuffs. A container
+-- on "target" only follows aura changes, so without this it keeps showing the
+-- previous target's (Blizzard's target frame does the same). Allowed in combat.
+function CombatWarning:RefreshTarget()
+    local state = self.state
+    if self.unit ~= "target" or not state.root then return end
+    for _, part in pairs({ missing = state.missing, low = state.low }) do
+        local ok, err = pcall(part.container.UpdateAllAuras, part.container)
+        if not ok then self:Log(err) end
+    end
+end
+
+function CombatWarning.OnTargetChanged()
+    for _, warning in ipairs(ns.CombatWarnings) do warning:RefreshTarget() end
+end
+
 function CombatWarning.ResetAllPositions()
     for _, warning in ipairs(ns.CombatWarnings) do warning:ResetPosition() end
 end
